@@ -21,7 +21,9 @@ import (
 	"github.com/ckbrewer33/hearth/internal/db"
 	"github.com/ckbrewer33/hearth/internal/grocery"
 	"github.com/ckbrewer33/hearth/internal/module"
+	"github.com/ckbrewer33/hearth/internal/people"
 	"github.com/ckbrewer33/hearth/internal/server"
+	"github.com/ckbrewer33/hearth/internal/settings"
 	"github.com/ckbrewer33/hearth/web"
 )
 
@@ -47,7 +49,10 @@ func run() error {
 
 	// Every feature is one line here. Remove a line and the feature is gone
 	// (its tables stay in the database until you drop them).
+	settingsStore := settings.New(conn)
 	modules := []module.Module{
+		settingsStore,
+		people.New(conn), // before features that refer to people
 		grocery.New(conn),
 	}
 

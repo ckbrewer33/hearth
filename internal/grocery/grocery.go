@@ -14,9 +14,7 @@ import (
 	"embed"
 	"errors"
 	"io/fs"
-	"log/slog"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -69,7 +67,7 @@ func (m *Module) Routes(mux *http.ServeMux) {
 func (m *Module) handleList(w http.ResponseWriter, r *http.Request) {
 	items, err := m.list()
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, items)
@@ -95,7 +93,7 @@ func (m *Module) handleAdd(w http.ResponseWriter, r *http.Request) {
 	// Two people adding "milk" should get one milk.
 	existing, err := m.findUnchecked(name)
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	if existing != nil {
@@ -105,20 +103,20 @@ func (m *Module) handleAdd(w http.ResponseWriter, r *http.Request) {
 
 	res, err := m.db.Exec(`INSERT INTO grocery_items (name, created_at) VALUES (?, ?)`, name, stamp(m.now()))
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	id, _ := res.LastInsertId()
 	item, err := m.get(id)
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	httpx.JSON(w, http.StatusCreated, item)
 }
 
 func (m *Module) handleUpdate(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(w, r)
+	id, ok := httpx.PathID(w, r)
 	if !ok {
 		return
 	}
@@ -139,7 +137,7 @@ func (m *Module) handleUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := m.db.Exec(`UPDATE grocery_items SET done = ?, done_at = ? WHERE id = ?`, *body.Done, doneAt, id)
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
@@ -148,20 +146,20 @@ func (m *Module) handleUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	item, err := m.get(id)
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, item)
 }
 
 func (m *Module) handleRemove(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(w, r)
+	id, ok := httpx.PathID(w, r)
 	if !ok {
 		return
 	}
 	res, err := m.db.Exec(`DELETE FROM grocery_items WHERE id = ?`, id)
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
@@ -174,7 +172,7 @@ func (m *Module) handleRemove(w http.ResponseWriter, r *http.Request) {
 func (m *Module) handleClearDone(w http.ResponseWriter, r *http.Request) {
 	res, err := m.db.Exec(`DELETE FROM grocery_items WHERE done = 1`)
 	if err != nil {
-		internalError(w, err)
+		httpx.InternalError(w, "grocery", err)
 		return
 	}
 	n, _ := res.RowsAffected()
@@ -248,17 +246,3 @@ func scanItem(s scanner) (Item, error) {
 // ---- helpers ----
 
 func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339Nano) }
-
-func pathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	if err != nil || id <= 0 {
-		httpx.Error(w, http.StatusBadRequest, "invalid item id")
-		return 0, false
-	}
-	return id, true
-}
-
-func internalError(w http.ResponseWriter, err error) {
-	slog.Error("grocery", "err", err)
-	httpx.Error(w, http.StatusInternalServerError, "something went wrong")
-}

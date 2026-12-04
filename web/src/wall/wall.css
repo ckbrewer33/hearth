@@ -1,7 +1,25 @@
+/* Sizes for everything on the wall: px on the 2560×1440 stage. Not themeable. */
 .wall-viewport {
+  --tap: 88px; /* smallest touch target: about 2cm on a 27" 1440p screen */
+  --text: 30px;
+  --text-small: 24px;
+  --gap: 40px;
+
   position: fixed;
   inset: 0;
   overflow: hidden;
+  font-size: var(--text);
+  user-select: none; /* a long press shouldn't select text on the wall */
+}
+
+/* :where() gives this reset zero specificity, so each feature's button styles win. */
+:where(.wall-viewport button) {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 .wall {
@@ -64,36 +82,18 @@
 .wall-photos { grid-area: photos; }
 .wall-grocery { grid-area: grocery; }
 
-/* ---- dev-only theme picker (theme/ThemePicker.tsx) ---- */
-
-.theme-picker {
-  position: fixed;
-  bottom: 12px;
-  left: 50%;
-  display: flex;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 12px;
-  background: rgb(0 0 0 / 0.55);
-  transform: translateX(-50%);
-}
-
-.theme-picker button {
+.wall-header-right {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
-  font-size: 14px;
+  gap: 40px;
 }
 
-.theme-picker button[aria-pressed='true'] {
-  outline: 3px solid #fff;
-}
-
-.theme-swatch {
-  width: 14px;
-  height: 14px;
+/* The way into Settings: quiet, but a full-size touch target. */
+.wall-settings {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
   border-radius: 50%;
+  color: var(--on-bg-muted);
 }

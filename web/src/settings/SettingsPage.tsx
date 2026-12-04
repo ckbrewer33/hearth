@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react';
+import { Link, NavLink, Navigate, useParams } from 'react-router';
+import { PeopleSettings } from '../features/people/PeopleSettings';
+import { ThemeSettings } from '../theme/ThemeSettings';
+import './settings.css';
+
+/**
+ * Settings: where the family, chores, photos and connections are managed,
+ * from a phone, a laptop, or the wall itself. Each feature adds its section here.
+ */
+const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
+  { id: 'people', label: 'Family', page: () => <PeopleSettings /> },
+  { id: 'theme', label: 'Theme', page: () => <ThemeSettings /> },
+];
+
+export function SettingsPage() {
+  // useParams reads the :section part of the URL (Vue Router: route.params).
+  const { section } = useParams();
+  const current = SECTIONS.find((s) => s.id === section);
+  if (!current) return <Navigate to={`/settings/${SECTIONS[0].id}`} replace />;
+
+  return (
+    <div className="page">
+      <header className="page-header">
+        {/* The kiosk has no browser back button, so the way back is always on screen. */}
+        <Link to="/" className="btn">
+          ← Back to the wall
+        </Link>
+        <h1>Settings</h1>
+      </header>
+      <nav className="page-nav">
+        {SECTIONS.map((s) => (
+          <NavLink key={s.id} to={`/settings/${s.id}`}>
+            {s.label}
+          </NavLink>
+        ))}
+      </nav>
+      <main className="page-body">{current.page()}</main>
+    </div>
+  );
+}

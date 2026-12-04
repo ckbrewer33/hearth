@@ -8,9 +8,11 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 )
 
-// maxBody caps request bodies. Hearth's requests are tiny; this stops a runaway client.
+// maxBody caps JSON request bodies. Hearth's requests are tiny; this stops a runaway client.
+// (Photo uploads have their own, larger limit.)
 const maxBody = 1 << 20 // 1 MiB
 
 // JSON writes v as a JSON response with the given status.
@@ -25,6 +27,12 @@ func JSON(w http.ResponseWriter, status int, v any) {
 // Error writes {"error": msg} with the given status.
 func Error(w http.ResponseWriter, status int, msg string) {
 	JSON(w, status, map[string]string{"error": msg})
+}
+
+// InternalError logs err with the feature's name and sends the client a generic 500.
+func InternalError(w http.ResponseWriter, feature string, err error) {
+	slog.Error(feature, "err", err)
+	Error(w, http.StatusInternalServerError, "something went wrong")
 }
 
 // Decode reads a JSON request body into dst. It rejects unknown fields and
@@ -43,4 +51,15 @@ func Decode(w http.ResponseWriter, r *http.Request, dst any) bool {
 		return false
 	}
 	return true
+}
+
+// PathID reads the positive integer path value {id}. On failure it has
+// already written a 400 response; the handler should just return.
+func PathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		Error(w, http.StatusBadRequest, "invalid id")
+		return 0, false
+	}
+	return id, true
 }

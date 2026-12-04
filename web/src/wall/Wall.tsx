@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useAutoReload } from '../lib/useAutoReload';
-import { ThemePicker } from '../theme/ThemePicker';
+import { Link } from 'react-router';
+import { Icon } from '../components/Icon';
 import { Clock } from './Clock';
 import { CalendarWidget } from '../features/calendar/CalendarWidget';
 import { sampleCalendar } from '../features/calendar/sampleCalendar';
@@ -21,7 +21,6 @@ export const WALL_WIDTH = 2560;
 export const WALL_HEIGHT = 1440;
 
 export function Wall() {
-  useAutoReload();
   const scale = useFitScale();
 
   return (
@@ -36,8 +35,13 @@ export function Wall() {
       >
         <header className="wall-header">
           <Clock />
-          {/* Widgets marked `sample` show made-up data until their feature is built. */}
-          <WeatherWidget weather={sampleWeather()} sample />
+          <div className="wall-header-right">
+            {/* Widgets marked `sample` show made-up data until their feature is built. */}
+            <WeatherWidget weather={sampleWeather()} sample />
+            <Link to="/settings" className="wall-settings" aria-label="Settings">
+              <Icon name="settings" size={48} />
+            </Link>
+          </div>
         </header>
         <main className="wall-grid">
           <div className="wall-calendar">
@@ -54,7 +58,6 @@ export function Wall() {
           </div>
         </main>
       </div>
-      {import.meta.env.DEV && <ThemePicker />}
     </div>
   );
 }

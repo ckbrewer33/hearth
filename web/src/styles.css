@@ -39,10 +39,6 @@
 
   /* fixed for every theme */
   --danger: #e5484d;
-  --tap: 88px; /* smallest touch target: about 2cm on a 27" 1440p screen */
-  --text: 30px;
-  --text-small: 24px;
-  --gap: 40px;
 }
 
 * {
@@ -57,28 +53,17 @@ body,
 }
 
 body {
-  overflow: hidden;
   background: var(--bg);
   color: var(--on-bg);
   font-family: var(--font);
-  font-size: var(--text);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation; /* no double-tap zoom */
-  user-select: none; /* a long press shouldn't select text on the wall */
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
-}
-
-button {
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
 }
 
 svg.icon {
@@ -86,7 +71,7 @@ svg.icon {
   pointer-events: none;
 }
 
-/* ---- cards (shared by every widget) ---- */
+/* ---- wall cards (shared by every widget) ---- */
 
 .card {
   position: relative;

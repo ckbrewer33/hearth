@@ -1,0 +1,41 @@
+import { useEffect, useState } from 'react';
+
+/**
+ * A button that needs a second tap to act, for things that are hard to undo.
+ * (Browser confirm() dialogs are clumsy on the touchscreen.)
+ */
+export function ConfirmButton({
+  label,
+  confirmLabel,
+  onConfirm,
+}: {
+  label: string;
+  confirmLabel: string;
+  onConfirm: () => unknown;
+}) {
+  const [armed, setArmed] = useState(false);
+
+  // Disarm after a few seconds, so a stray tap later doesn't delete anything.
+  useEffect(() => {
+    if (!armed) return;
+    const id = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(id);
+  }, [armed]);
+
+  return (
+    <button
+      type="button"
+      className={armed ? 'btn btn-danger' : 'btn'}
+      onClick={() => {
+        if (armed) {
+          setArmed(false);
+          void onConfirm();
+        } else {
+          setArmed(true);
+        }
+      }}
+    >
+      {armed ? confirmLabel : label}
+    </button>
+  );
+}

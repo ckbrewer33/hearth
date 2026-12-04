@@ -7,7 +7,7 @@ Read README.md for the layout and for how to add a feature.
 
 - **Go server:** standard library `net/http` only (Go 1.22+ routing patterns like `GET /api/x/{id}`). No web framework.
 - **SQLite:** `modernc.org/sqlite`, which is pure Go. Never switch to `mattn/go-sqlite3`: it needs cgo, which breaks `CGO_ENABLED=0` cross-compiling for the Pi.
-- **React + TypeScript + Vite** in `web/`. No Next.js, no Redux, and no router until there is a second page.
+- **React + TypeScript + Vite** in `web/`, with React Router for the wall (`/`) and Settings (`/settings/:section`). No Next.js, no Redux.
 - **TypeScript 7** (the Go-native compiler). No ESLint for now: typescript-eslint support for TS 7 is unverified.
 - **Builds happen on the dev machine.** `make build-pi` cross-compiles; nothing is built on the Pi. The React app is embedded in the binary (`web/embed.go`).
 
@@ -35,9 +35,12 @@ Read README.md for the layout and for how to add a feature.
   - Feature CSS uses only these variables, never raw colours. The exceptions are person colours, which are identity data, and photo overlays.
   - Never `transition` a colour: when a theme swaps the variables underneath, an animated colour can get stuck on the old value.
   - Fonts are bundled (`@fontsource-variable/*`), never system or CDN fonts, so the Pi looks like the dev machine.
-- **Wall widgets** live in `web/src/features/<name>/<Name>Widget.tsx` and take their data as props. A `use<Name>()` hook fetches the real data; `sample*.ts` files hold labelled made-up data until a feature is built.
+- **Wall widgets** live in `web/src/features/<name>/<Name>Widget.tsx` and take their data as props; a `use<Name>()` hook fetches it. Each feature's setup is a section of Settings (`<Name>Settings.tsx`). Every widget has an empty state that says where in Settings to set it up.
 - **Icons** are SVGs in `web/src/components/Icon.tsx`, never emoji: the Pi has no colour emoji font.
 - **Migrations** are numbered SQL files, never edited after they ship. Tables are `STRICT` and prefixed with the feature id.
+- **One database connection.** `db.Open` allows a single connection, so never run a query while a `rows` loop is open, and never hold a transaction (or open rows) across a call to Google or any other network service: fetch first, then write.
+- **Google** (`internal/google`): features call `Get`/`Send`, which refresh and save the token. Tests and `make dev-fake` use `internal/google/fakegoogle`, which copies the real APIs' quirks; when you rely on a new Google behaviour, add it to the fake and say so. Never log tokens or the client secret.
+- **Syncs never delete on doubt.** A sync may treat "missing from Google" as deleted only after reading the whole list successfully; a missing list, a failed page or a lost connection deletes nothing.
 
 ## Working with the owner
 

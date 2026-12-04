@@ -49,6 +49,11 @@ Reboot the Pi after the first deploy. It should boot straight into the wall.
 
 To stop typing `PI=...` every time, put `export PI=you@hearth.local` in your shell profile.
 
+## 4. Connect Google (optional)
+
+For the calendar and the Google Tasks grocery list, follow
+[GOOGLE-SETUP.md](GOOGLE-SETUP.md).
+
 ## Day to day
 
 | What | Command |

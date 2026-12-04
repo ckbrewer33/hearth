@@ -3,6 +3,11 @@
 A family dashboard for a kitchen wall touchscreen. It runs on a Raspberry Pi 5
 and can be opened from any browser on the home network.
 
+The wall shows the clock, weather, the family's Google Calendars, today's
+chores, a rotating family photo and the grocery list (which can stay in step
+with a Google Tasks list). Everything is set up in Settings (the gear), from
+the wall or a phone.
+
 - **Server:** Go (standard library `net/http`), one binary
 - **Database:** SQLite through `modernc.org/sqlite` (pure Go, no cgo)
 - **Frontend:** React + TypeScript + Vite, built into the Go binary
@@ -14,6 +19,7 @@ You need Go, Node.js and `make`.
 
 ```bash
 make dev      # Go API on :8080 + Vite on :5173. Open http://localhost:5173
+make dev-fake # the same, against a pretend Google (no account needed)
 make check    # gofmt, go vet, Go tests, TypeScript check
 make build    # bin/hearth for this machine, React app included
 ```
@@ -25,16 +31,23 @@ The development database lives in `data/hearth.db`. Delete the file to start fre
 ## Layout
 
 ```
-cmd/hearth/main.go        starts everything; the list of features lives here
-internal/db/              opens SQLite, runs migrations
-internal/module/          what a feature must provide (the Module interface)
-internal/server/          health check, /api/version, serving the React app
-internal/httpx/           JSON helpers shared by every handler
-internal/grocery/         a feature: shared grocery list (Go side)
-web/src/wall/             the wall page: the 2560×1440 stage, clock, card grid
-web/src/features/grocery/ a feature: its React card and data hook
-web/src/lib/              shared React helpers (API calls, timers, auto-reload)
-deploy/                   systemd services and Raspberry Pi setup
+cmd/hearth/main.go         starts everything; the list of features lives here
+cmd/fakegoogle/            a pretend Google for trying the Google features
+internal/db/               opens SQLite, runs migrations
+internal/module/           what a feature must provide (the Module interface)
+internal/server/           health check, /api/version, serving the React app
+internal/httpx/            JSON helpers shared by every handler
+internal/apitest/          helpers for tests that drive the API
+internal/settings/         small JSON settings, keyed "<feature>.<name>"
+internal/google/           the Google account connection (OAuth), used by calendar and grocery
+internal/<feature>/        one folder per feature: people, calendar, chores,
+                           grocery, weather, photos
+web/src/wall/              the wall page: the 2560×1440 stage, clock, card grid
+web/src/settings/          the Settings page and its shared form styles
+web/src/features/<name>/   a feature's widget, settings section and data hooks
+web/src/theme/             themes as data, applied as CSS variables
+web/src/lib/               shared React helpers (API calls, timers, auto-reload)
+deploy/                    systemd services, Raspberry Pi setup, Google setup
 ```
 
 ## Adding a feature
@@ -48,13 +61,23 @@ Use `grocery` as the template:
 2. **Register it:** add one line to the module list in `cmd/hearth/main.go`.
 3. **React:** create `web/src/features/<name>/` with:
    - a `use<Name>.ts` hook for the data and API calls,
-   - a `<Name>Card.tsx` component for the UI.
-4. **Show it:** place the card in `web/src/wall/Wall.tsx`.
-5. **Test it:** add a Go test that drives the API with `httptest`, as in `internal/grocery/grocery_test.go`.
+   - a `<Name>Widget.tsx` component for the wall, taking its data as props,
+   - a `<Name>Settings.tsx` section, added to `SECTIONS` in `web/src/settings/SettingsPage.tsx`.
+4. **Show it:** place the widget in `web/src/wall/Wall.tsx`.
+5. **Background work** (syncing with something, say): give the module a
+   `Run(ctx)` method (`module.Runner`); `main.go` starts it and stops it before the
+   database closes.
+6. **Test it:** add a Go test that drives the API with `httptest`, as in `internal/grocery/grocery_test.go`.
 
 Tables are prefixed with the feature id (`grocery_items`). Migration files are
 numbered (`001_items.sql`, `002_...`) and are never edited once shipped. To
 change the schema, add a new file.
+
+## Google
+
+The calendar reads Google Calendar, and the grocery list can sync with Google
+Tasks. Each family registers their own free Google client; see
+[deploy/GOOGLE-SETUP.md](deploy/GOOGLE-SETUP.md).
 
 ## Deploying to the Pi
 

@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -23,6 +24,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/grocery"
 	"github.com/ckbrewer33/hearth/internal/module"
 	"github.com/ckbrewer33/hearth/internal/people"
+	"github.com/ckbrewer33/hearth/internal/photos"
 	"github.com/ckbrewer33/hearth/internal/server"
 	"github.com/ckbrewer33/hearth/internal/settings"
 	"github.com/ckbrewer33/hearth/internal/weather"
@@ -59,6 +61,8 @@ func run() error {
 		chores.New(conn, peopleModule),
 		grocery.New(conn),
 		weather.New(settingsStore),
+		// Photos live next to the database: on the Pi that's /var/lib/hearth, the one folder the service may write to.
+		photos.New(conn, filepath.Join(filepath.Dir(dbPath), "photos")),
 	}
 
 	if err := module.Migrate(conn, modules); err != nil {

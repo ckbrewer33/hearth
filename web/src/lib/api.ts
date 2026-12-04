@@ -13,9 +13,11 @@ export class ApiError extends Error {
  * Throws ApiError for error responses, and TypeError if the server can't be reached.
  */
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  // JSON bodies are strings; uploads (FormData) set their own Content-Type.
+  const json = typeof init.body === 'string';
   const res = await fetch(path, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init.headers },
+    headers: json ? { 'Content-Type': 'application/json', ...init.headers } : init.headers,
   });
 
   if (!res.ok) {

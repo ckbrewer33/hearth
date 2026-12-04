@@ -8,6 +8,7 @@ import { ChoresWidget } from '../features/chores/ChoresWidget';
 import { useChoresToday } from '../features/chores/useChores';
 import { GroceryCard } from '../features/grocery/GroceryCard';
 import { PhotosWidget } from '../features/photos/PhotosWidget';
+import { usePhotos } from '../features/photos/usePhotos';
 import { WeatherWidget } from '../features/weather/WeatherWidget';
 import { useWeather } from '../features/weather/useWeather';
 import './wall.css';
@@ -24,6 +25,7 @@ export function Wall() {
   const scale = useFitScale();
   const weather = useWeather();
   const chores = useChoresToday();
+  const photos = usePhotos(5 * 60_000);
 
   return (
     <div className="wall-viewport">
@@ -53,7 +55,7 @@ export function Wall() {
             <ChoresWidget days={chores.days} error={chores.error} onToggle={chores.setDone} />
           </div>
           <div className="wall-photos">
-            <PhotosWidget photo={{ id: 'sample', url: null, caption: 'Lake trip · last summer' }} sample />
+            <PhotosWidget photos={photos.photos} />
           </div>
           <div className="wall-grocery">
             <GroceryCard />

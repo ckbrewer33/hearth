@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, useParams } from 'react-router';
 import { ChoresSettings } from '../features/chores/ChoresSettings';
 import { PeopleSettings } from '../features/people/PeopleSettings';
+import { PhotosSettings } from '../features/photos/PhotosSettings';
 import { ThemeSettings } from '../theme/ThemeSettings';
 import { WeatherSettings } from '../features/weather/WeatherSettings';
 import './settings.css';
@@ -13,6 +14,7 @@ import './settings.css';
 const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
   { id: 'people', label: 'Family', page: () => <PeopleSettings /> },
   { id: 'chores', label: 'Chores', page: () => <ChoresSettings /> },
+  { id: 'photos', label: 'Photos', page: () => <PhotosSettings /> },
   { id: 'weather', label: 'Weather', page: () => <WeatherSettings /> },
   { id: 'theme', label: 'Theme', page: () => <ThemeSettings /> },
 ];

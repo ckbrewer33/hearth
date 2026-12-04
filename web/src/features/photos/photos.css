@@ -8,15 +8,24 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 35%; /* faces are usually above the middle */
+  animation: photo-in 1.2s ease-out;
 }
 
-/* A drawn stand-in for a photo: sky, sun and hills. */
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Shown until there are photos: a drawn sky, sun and hills. */
 .photos-placeholder {
   background:
     radial-gradient(circle at 72% 30%, #ffe7a3 0 7%, transparent 7.5%),
     radial-gradient(ellipse 70% 40% at 25% 100%, #3f7a4f 0 99%, transparent 100%),
     radial-gradient(ellipse 80% 45% at 85% 105%, #2f6440 0 99%, transparent 100%),
     linear-gradient(180deg, #7fb6e0 0%, #f2c49b 85%);
+  animation: none;
 }
 
 /* Caption on a dark fade, so it reads on any photo in any theme. */

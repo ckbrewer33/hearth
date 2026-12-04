@@ -1,0 +1,20 @@
+# The Hearth server. Installed to /etc/systemd/system/ by `make install-pi`.
+[Unit]
+Description=Hearth family dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/hearth/hearth
+Environment=HEARTH_ADDR=:8080
+Environment=HEARTH_DB=/var/lib/hearth/hearth.db
+
+# Run as a throwaway system user that can write only to /var/lib/hearth.
+DynamicUser=yes
+StateDirectory=hearth
+
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

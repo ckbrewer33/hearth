@@ -1,0 +1,43 @@
+# Chromium in full-screen kiosk mode, showing the wall.
+# A *user* service: installed to ~/.config/systemd/user/ by `make install-pi`,
+# and it starts when the desktop user logs in (so turn on desktop auto-login).
+#
+# Check these two on your Pi before relying on them (see deploy/PI-SETUP.md):
+#   WAYLAND_DISPLAY  `ls /run/user/$(id -u)/` shows wayland-0 or wayland-1
+#   CHROMIUM         `command -v chromium chromium-browser`
+[Unit]
+Description=Hearth wall kiosk (Chromium)
+After=graphical-session.target
+
+[Service]
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+Environment=CHROMIUM=/usr/bin/chromium
+Environment=HEARTH_URL=http://localhost:8080/
+
+# Wait for the server, so Chromium never opens on an error page at boot.
+ExecStartPre=/bin/sh -c 'until curl -sf http://localhost:8080/healthz >/dev/null; do sleep 1; done'
+TimeoutStartSec=180
+
+# --force-device-scale-factor=1   1 CSS pixel = 1 screen pixel, so the 2560x1440 stage fits exactly
+# --disable-pinch, --overscroll-history-navigation=0   touch gestures can't zoom or navigate away
+# --check-for-update-interval     no "update Chromium" bubbles on the wall
+# --password-store=basic          no "unlock your keyring" prompt after auto-login (no keyboard to answer it)
+ExecStart=/bin/sh -c 'exec "$CHROMIUM" \
+  --kiosk \
+  --password-store=basic \
+  --ozone-platform=wayland \
+  --force-device-scale-factor=1 \
+  --noerrdialogs \
+  --disable-infobars \
+  --disable-session-crashed-bubble \
+  --disable-pinch \
+  --overscroll-history-navigation=0 \
+  --check-for-update-interval=31536000 \
+  "$HEARTH_URL"'
+
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,62 @@
+# Hearth
+
+A family dashboard for a kitchen wall touchscreen. It runs on a Raspberry Pi 5
+and can be opened from any browser on the home network.
+
+- **Server:** Go (standard library `net/http`), one binary
+- **Database:** SQLite through `modernc.org/sqlite` (pure Go, no cgo)
+- **Frontend:** React + TypeScript + Vite, built into the Go binary
+- **Wall:** Chromium in kiosk mode on the Pi, designed for 2560×1440 touch
+
+## Getting started
+
+You need Go, Node.js and `make`.
+
+```bash
+make dev      # Go API on :8080 + Vite on :5173. Open http://localhost:5173
+make check    # gofmt, go vet, Go tests, TypeScript check
+make build    # bin/hearth for this machine, React app included
+```
+
+Run `make` with no target to see the full list.
+
+The development database lives in `data/hearth.db`. Delete the file to start fresh.
+
+## Layout
+
+```
+cmd/hearth/main.go        starts everything; the list of features lives here
+internal/db/              opens SQLite, runs migrations
+internal/module/          what a feature must provide (the Module interface)
+internal/server/          health check, /api/version, serving the React app
+internal/httpx/           JSON helpers shared by every handler
+internal/grocery/         a feature: shared grocery list (Go side)
+web/src/wall/             the wall page: the 2560×1440 stage, clock, card grid
+web/src/features/grocery/ a feature: its React card and data hook
+web/src/lib/              shared React helpers (API calls, timers, auto-reload)
+deploy/                   systemd services and Raspberry Pi setup
+```
+
+## Adding a feature
+
+Use `grocery` as the template:
+
+1. **Go:** create `internal/<name>/` with a type implementing `module.Module`:
+   - `Name()` returns the feature's id,
+   - `Migrations()` returns its embedded `migrations/*.sql` files,
+   - `Routes()` registers its `/api/<name>/...` handlers.
+2. **Register it:** add one line to the module list in `cmd/hearth/main.go`.
+3. **React:** create `web/src/features/<name>/` with:
+   - a `use<Name>.ts` hook for the data and API calls,
+   - a `<Name>Card.tsx` component for the UI.
+4. **Show it:** place the card in `web/src/wall/Wall.tsx`.
+5. **Test it:** add a Go test that drives the API with `httptest`, as in `internal/grocery/grocery_test.go`.
+
+Tables are prefixed with the feature id (`grocery_items`). Migration files are
+numbered (`001_items.sql`, `002_...`) and are never edited once shipped. To
+change the schema, add a new file.
+
+## Deploying to the Pi
+
+See [deploy/PI-SETUP.md](deploy/PI-SETUP.md). In short: `make install-pi` once,
+then `make deploy` for every update. The wall notices the new version and reloads by itself.

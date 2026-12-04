@@ -1,0 +1,134 @@
+/*
+ * Design tokens. Use these variables in feature CSS rather than raw colours,
+ * so the whole wall can be re-themed here.
+ *
+ * Sizes are in px on the 2560×1440 stage (see wall/Wall.tsx), which is scaled
+ * to fit the window: 1px here is 1 physical pixel on the wall.
+ */
+:root {
+  --bg: #17120f;
+  --card: #251d18;
+  --card-raised: #31271f;
+  --line: #43362c;
+  --ink: #f5ebdf;
+  --ink-muted: #b4a190;
+  --accent: #e98b3a;
+  --on-accent: #1b140f;
+  --danger: #f08a78;
+
+  --radius: 28px;
+  --radius-sm: 18px;
+  --tap: 88px; /* smallest touch target: about 2cm on a 27" 1440p screen */
+  --text: 30px;
+
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* no double-tap zoom */
+  user-select: none; /* a long press shouldn't select text on the wall */
+}
+
+button {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---- the wall stage ---- */
+
+.wall-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 40px;
+  padding: 48px 64px 64px;
+}
+
+.clock {
+  display: flex;
+  align-items: baseline;
+  gap: 40px;
+}
+
+.clock-time {
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-date {
+  color: var(--ink-muted);
+  font-size: 52px;
+}
+
+.wall-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+  min-height: 0;
+}
+
+/* ---- cards (shared by every feature) ---- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 0;
+  padding: 36px;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 48px;
+}
+
+.card-meta,
+.card-empty {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.card-error {
+  margin: 0;
+  color: var(--danger);
+}

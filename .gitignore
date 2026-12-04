@@ -1,0 +1,18 @@
+# Build output
+/bin/
+
+# Local database (dev default is ./data/hearth.db)
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Frontend
+node_modules/
+web/dist/*
+!web/dist/.gitkeep
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

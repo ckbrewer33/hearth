@@ -1,0 +1,95 @@
+// Command hearth runs the family dashboard: the API, the SQLite database and
+// the web app, all in one binary.
+//
+// Settings come from the environment:
+//
+//	HEARTH_ADDR  address to listen on (default ":8080")
+//	HEARTH_DB    database file (default "data/hearth.db")
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/ckbrewer33/hearth/internal/db"
+	"github.com/ckbrewer33/hearth/internal/grocery"
+	"github.com/ckbrewer33/hearth/internal/module"
+	"github.com/ckbrewer33/hearth/internal/server"
+	"github.com/ckbrewer33/hearth/web"
+)
+
+// version is stamped at build time by the Makefile (-ldflags "-X main.version=...").
+var version = "dev"
+
+func main() {
+	if err := run(); err != nil {
+		slog.Error("hearth stopped", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	addr := env("HEARTH_ADDR", ":8080")
+	dbPath := env("HEARTH_DB", "data/hearth.db")
+
+	conn, err := db.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+
+	// Every feature is one line here. Remove a line and the feature is gone
+	// (its tables stay in the database until you drop them).
+	modules := []module.Module{
+		grocery.New(conn),
+	}
+
+	if err := module.Migrate(conn, modules); err != nil {
+		return err
+	}
+
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           server.New(server.Config{Version: buildVersion(), Modules: modules, Web: web.Dist()}),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	// Stop cleanly on Ctrl-C or `systemctl stop`: finish in-flight requests, then close the database.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go func() {
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		srv.Shutdown(shutdownCtx)
+	}()
+
+	slog.Info("hearth listening", "addr", addr, "db", dbPath, "version", version)
+	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+
+// buildVersion is what the wall compares to decide whether to reload.
+// Dev builds add the start time, so restarting `go run` refreshes the page too.
+func buildVersion() string {
+	if version == "dev" {
+		return fmt.Sprintf("dev-%d", time.Now().Unix())
+	}
+	return version
+}
+
+func env(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}

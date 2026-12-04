@@ -24,6 +24,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/people"
 	"github.com/ckbrewer33/hearth/internal/server"
 	"github.com/ckbrewer33/hearth/internal/settings"
+	"github.com/ckbrewer33/hearth/internal/weather"
 	"github.com/ckbrewer33/hearth/web"
 )
 
@@ -54,6 +55,7 @@ func run() error {
 		settingsStore,
 		people.New(conn), // before features that refer to people
 		grocery.New(conn),
+		weather.New(settingsStore),
 	}
 
 	if err := module.Migrate(conn, modules); err != nil {

@@ -9,7 +9,7 @@ import { sampleChores } from '../features/chores/sampleChores';
 import { GroceryCard } from '../features/grocery/GroceryCard';
 import { PhotosWidget } from '../features/photos/PhotosWidget';
 import { WeatherWidget } from '../features/weather/WeatherWidget';
-import { sampleWeather } from '../features/weather/sampleWeather';
+import { useWeather } from '../features/weather/useWeather';
 import './wall.css';
 
 /**
@@ -22,6 +22,7 @@ export const WALL_HEIGHT = 1440;
 
 export function Wall() {
   const scale = useFitScale();
+  const weather = useWeather();
 
   return (
     <div className="wall-viewport">
@@ -36,14 +37,14 @@ export function Wall() {
         <header className="wall-header">
           <Clock />
           <div className="wall-header-right">
-            {/* Widgets marked `sample` show made-up data until their feature is built. */}
-            <WeatherWidget weather={sampleWeather()} sample />
+            <WeatherWidget forecast={weather.data} error={weather.error} />
             <Link to="/settings" className="wall-settings" aria-label="Settings">
               <Icon name="settings" size={48} />
             </Link>
           </div>
         </header>
         <main className="wall-grid">
+          {/* Widgets marked `sample` show made-up data until their feature is built. */}
           <div className="wall-calendar">
             <CalendarWidget events={sampleCalendar()} sample />
           </div>

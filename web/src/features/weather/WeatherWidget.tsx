@@ -1,30 +1,32 @@
 import { Icon, type IconName } from '../../components/Icon';
-import { SampleTag } from '../../components/SampleTag';
+import type { Forecast } from './useWeather';
 import './weather.css';
 
-export type Condition = Extract<IconName, 'sun' | 'partly' | 'cloud' | 'rain' | 'snow'>;
-
-export type Weather = {
-  now: { temp: number; condition: Condition; summary: string };
-  today: { high: number; low: number };
-  days: { date: string; condition: Condition; high: number; low: number }[];
-};
+export type Condition = Extract<IconName, 'sun' | 'moon' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm'>;
 
 /** Sits in the wall's header, straight on the background (not in a card). */
-export function WeatherWidget({ weather, sample = false }: { weather: Weather; sample?: boolean }) {
+export function WeatherWidget({ forecast, error }: { forecast: Forecast | null; error: string | null }) {
+  if (!forecast) {
+    return <section className="weather weather-note">{error ? 'Weather unavailable' : ''}</section>;
+  }
+  if (!forecast.configured) {
+    return <section className="weather weather-note">Set your location in Settings to see the weather</section>;
+  }
+
+  const { now, today, days } = forecast;
   return (
     <section className="weather" aria-label="Weather">
       <div className="weather-now">
-        <Icon name={weather.now.condition} size={96} />
+        <Icon name={now.condition} size={96} />
         <div>
-          <div className="weather-temp">{weather.now.temp}°</div>
+          <div className="weather-temp">{now.temp}°</div>
           <div className="weather-summary">
-            {weather.now.summary} · H {weather.today.high}° L {weather.today.low}°
+            {now.summary} · H {today.high}° L {today.low}°{forecast.stale && ' · not updated recently'}
           </div>
         </div>
       </div>
       <ol className="weather-days">
-        {weather.days.map((day) => (
+        {days.map((day) => (
           <li key={day.date}>
             <span className="weather-day-name">{weekday(day.date)}</span>
             <Icon name={day.condition} size={44} />
@@ -34,7 +36,6 @@ export function WeatherWidget({ weather, sample = false }: { weather: Weather; s
           </li>
         ))}
       </ol>
-      {sample && <SampleTag />}
     </section>
   );
 }

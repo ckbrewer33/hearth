@@ -26,6 +26,13 @@ type Module interface {
 	Routes(mux *http.ServeMux)
 }
 
+// NoTables is the Migrations() of a feature that keeps no tables of its own.
+var NoTables fs.FS = noTables{}
+
+type noTables struct{}
+
+func (noTables) Open(string) (fs.File, error) { return nil, fs.ErrNotExist }
+
 // Migrate applies every module's pending migrations, module by module, in list order.
 func Migrate(conn *sql.DB, modules []Module) error {
 	var all []db.Migration

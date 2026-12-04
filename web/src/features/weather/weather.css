@@ -42,3 +42,8 @@
   gap: 6px;
   font-size: var(--text-small);
 }
+
+.weather-note {
+  color: var(--on-bg-muted);
+  font-size: var(--text-small);
+}

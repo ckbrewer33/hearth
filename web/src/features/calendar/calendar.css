@@ -1,0 +1,58 @@
+.calendar-days {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.calendar-day h3 {
+  margin: 0 0 8px;
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calendar-day ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-event {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 72px;
+}
+
+.calendar-time {
+  flex: none;
+  width: 150px;
+  color: var(--on-surface-muted);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-bar {
+  flex: none;
+  align-self: stretch;
+  width: 8px;
+  margin: 10px 0;
+  border-radius: 4px;
+}
+
+.calendar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-people {
+  display: flex;
+  gap: 6px;
+}

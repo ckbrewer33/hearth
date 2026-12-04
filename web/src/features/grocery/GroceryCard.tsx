@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Icon } from '../../components/Icon';
 import { useGroceryItems, type GroceryItem } from './useGroceryItems';
 import './grocery.css';
 
@@ -82,13 +83,11 @@ function GroceryRow({ item, onToggle, onRemove }: GroceryRowProps) {
   return (
     <li className={item.done ? 'grocery-row is-done' : 'grocery-row'}>
       <button className="grocery-toggle" onClick={onToggle} aria-pressed={item.done}>
-        <span className="grocery-check" aria-hidden="true">
-          {item.done ? '✓' : ''}
-        </span>
+        <span className="grocery-check">{item.done && <Icon name="check" size={30} />}</span>
         <span className="grocery-name">{item.name}</span>
       </button>
       <button className="grocery-remove" onClick={onRemove} aria-label={`Remove ${item.name}`}>
-        ×
+        <Icon name="close" size={34} />
       </button>
     </li>
   );

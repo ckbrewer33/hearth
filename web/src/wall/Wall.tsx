@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useAutoReload } from '../lib/useAutoReload';
+import { ThemePicker } from '../theme/ThemePicker';
 import { Clock } from './Clock';
+import { CalendarWidget } from '../features/calendar/CalendarWidget';
+import { sampleCalendar } from '../features/calendar/sampleCalendar';
+import { ChoresWidget } from '../features/chores/ChoresWidget';
+import { sampleChores } from '../features/chores/sampleChores';
 import { GroceryCard } from '../features/grocery/GroceryCard';
+import { PhotosWidget } from '../features/photos/PhotosWidget';
+import { WeatherWidget } from '../features/weather/WeatherWidget';
+import { sampleWeather } from '../features/weather/sampleWeather';
+import './wall.css';
 
 /**
  * The wall is designed on a fixed 2560×1440 stage (the 27" touchscreen) and
@@ -25,11 +34,27 @@ export function Wall() {
           transform: `translate(-50%, -50%) scale(${scale})`,
         }}
       >
-        <Clock />
+        <header className="wall-header">
+          <Clock />
+          {/* Widgets marked `sample` show made-up data until their feature is built. */}
+          <WeatherWidget weather={sampleWeather()} sample />
+        </header>
         <main className="wall-grid">
-          <GroceryCard />
+          <div className="wall-calendar">
+            <CalendarWidget events={sampleCalendar()} sample />
+          </div>
+          <div className="wall-chores">
+            <ChoresWidget people={sampleChores()} sample />
+          </div>
+          <div className="wall-photos">
+            <PhotosWidget photo={{ id: 'sample', url: null, caption: 'Lake trip · last summer' }} sample />
+          </div>
+          <div className="wall-grocery">
+            <GroceryCard />
+          </div>
         </main>
       </div>
+      {import.meta.env.DEV && <ThemePicker />}
     </div>
   );
 }

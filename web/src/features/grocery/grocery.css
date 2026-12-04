@@ -10,10 +10,13 @@
   padding: 0 24px;
   border: 3px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--card-raised);
-  color: var(--ink);
-  font: inherit;
+  background: var(--surface-raised);
+  color: var(--on-surface);
   user-select: text;
+}
+
+.grocery-add input::placeholder {
+  color: var(--on-surface-muted);
 }
 
 .grocery-add input:focus {
@@ -26,7 +29,7 @@
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .grocery-add button:disabled {
@@ -63,9 +66,8 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 3px solid var(--ink-muted);
-  border-radius: 10px;
-  font-weight: 700;
+  border: 3px solid var(--on-surface-muted);
+  border-radius: calc(var(--radius-sm) * 0.5);
 }
 
 .is-done .grocery-check {
@@ -75,20 +77,21 @@
 }
 
 .is-done .grocery-name {
-  color: var(--ink-muted);
+  color: var(--on-surface-muted);
   text-decoration: line-through;
 }
 
 .grocery-remove {
+  display: grid;
+  place-items: center;
   width: var(--tap);
-  color: var(--ink-muted);
-  font-size: 44px;
+  color: var(--on-surface-muted);
 }
 
 .grocery-clear {
   align-self: flex-start;
   padding: 0 32px;
   border-radius: var(--radius-sm);
-  background: var(--card-raised);
-  color: var(--ink-muted);
+  background: var(--surface-raised);
+  color: var(--on-surface-muted);
 }

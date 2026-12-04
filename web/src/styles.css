@@ -1,28 +1,48 @@
 /*
- * Design tokens. Use these variables in feature CSS rather than raw colours,
- * so the whole wall can be re-themed here.
+ * DESIGN TOKENS
  *
- * Sizes are in px on the 2560×1440 stage (see wall/Wall.tsx), which is scaled
- * to fit the window: 1px here is 1 physical pixel on the wall.
+ * Colours come in pairs: a background and the text that goes on it.
+ *   --bg       / --on-bg        the wall itself (clock, date, weather)
+ *   --surface  / --on-surface   cards
+ *   --accent   / --on-accent    buttons, check marks (use --accent-text for accent-coloured text)
+ * Always pick text by what it's painted on: text inside a card uses
+ * --on-surface even though the card sits on --bg.
+ *
+ * The values below are the default theme (Hearth). applyTheme() overrides the
+ * themeable ones on <html>; see theme/themes.ts. Feature CSS uses only these
+ * variables, never raw colours.
+ *
+ * Sizes are px on the 2560×1440 stage (wall/Wall.tsx) and are not themeable.
+ * Never add `transition` on colours: a theme swap changes the variables
+ * underneath, and animating that can leave elements stuck on the old colour.
  */
 :root {
+  /* themeable: set by applyTheme() */
   --bg: #17120f;
-  --card: #251d18;
-  --card-raised: #31271f;
-  --line: #43362c;
-  --ink: #f5ebdf;
-  --ink-muted: #b4a190;
+  --on-bg: #f5ebdf;
+  --surface: #251d18;
+  --on-surface: #f5ebdf;
   --accent: #e98b3a;
-  --on-accent: #1b140f;
-  --danger: #f08a78;
+  --on-accent: #141414;
+  --font: 'Inter Variable', sans-serif;
+  --radius: 24px;
 
-  --radius: 28px;
-  --radius-sm: 18px;
+  /* derived from the theme */
+  --on-bg-muted: color-mix(in oklab, var(--on-bg) 68%, var(--bg));
+  --on-surface-muted: color-mix(in oklab, var(--on-surface) 62%, var(--surface));
+  --surface-raised: color-mix(in oklab, var(--surface) 90%, var(--on-surface));
+  --line: color-mix(in oklab, var(--on-surface) 14%, var(--surface));
+  --accent-soft: color-mix(in oklab, var(--accent) 22%, var(--surface));
+  /* the accent, pulled toward the card's text colour so it stays readable as text */
+  --accent-text: color-mix(in oklab, var(--accent) 70%, var(--on-surface));
+  --radius-sm: calc(var(--radius) * 0.6);
+
+  /* fixed for every theme */
+  --danger: #e5484d;
   --tap: 88px; /* smallest touch target: about 2cm on a 27" 1440p screen */
   --text: 30px;
-
-  color-scheme: dark;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-small: 24px;
+  --gap: 40px;
 }
 
 * {
@@ -39,11 +59,17 @@ body,
 body {
   overflow: hidden;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--on-bg);
+  font-family: var(--font);
   font-size: var(--text);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation; /* no double-tap zoom */
   user-select: none; /* a long press shouldn't select text on the wall */
+}
+
+button,
+input {
+  font: inherit;
 }
 
 button {
@@ -52,83 +78,76 @@ button {
   border: 0;
   background: none;
   color: inherit;
-  font: inherit;
   cursor: pointer;
 }
 
-/* ---- the wall stage ---- */
-
-.wall-viewport {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
+svg.icon {
+  flex: none;
+  pointer-events: none;
 }
 
-.wall {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 40px;
-  padding: 48px 64px 64px;
-}
-
-.clock {
-  display: flex;
-  align-items: baseline;
-  gap: 40px;
-}
-
-.clock-time {
-  font-size: 120px;
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.clock-date {
-  color: var(--ink-muted);
-  font-size: 52px;
-}
-
-.wall-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
-  min-height: 0;
-}
-
-/* ---- cards (shared by every feature) ---- */
+/* ---- cards (shared by every widget) ---- */
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
+  min-width: 0;
   min-height: 0;
   padding: 36px;
+  overflow: hidden;
   border-radius: var(--radius);
-  background: var(--card);
+  background: var(--surface);
+  color: var(--on-surface);
 }
 
 .card-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 24px;
 }
 
 .card-header h2 {
   margin: 0;
-  font-size: 48px;
+  font-size: 44px;
+  font-weight: 700;
 }
 
 .card-meta,
 .card-empty {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--on-surface-muted);
 }
 
 .card-error {
   margin: 0;
   color: var(--danger);
+}
+
+/* "sample data" label on widgets whose feature isn't built yet */
+.sample-tag {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--on-surface);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* a person's coloured initial; the colour is the person's, not the theme's */
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }

@@ -1,0 +1,99 @@
+.wall-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.wall {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--gap);
+  padding: 44px 64px 64px;
+}
+
+.wall-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 150px;
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clock-time {
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-date {
+  color: var(--on-bg-muted);
+  font-size: 40px;
+}
+
+/*
+ * The card layout. Each area holds one widget; change the layout here
+ * without touching the widgets.
+ */
+.wall-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-areas:
+    'calendar chores photos'
+    'calendar chores grocery';
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.wall-grid > div {
+  display: grid; /* makes the card inside fill its area */
+  min-height: 0;
+}
+
+.wall-calendar { grid-area: calendar; }
+.wall-chores { grid-area: chores; }
+.wall-photos { grid-area: photos; }
+.wall-grocery { grid-area: grocery; }
+
+/* ---- dev-only theme picker (theme/ThemePicker.tsx) ---- */
+
+.theme-picker {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.55);
+  transform: translateX(-50%);
+}
+
+.theme-picker button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.theme-picker button[aria-pressed='true'] {
+  outline: 3px solid #fff;
+}
+
+.theme-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}

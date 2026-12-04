@@ -1,0 +1,34 @@
+.photos {
+  padding: 0;
+}
+
+.photos-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A drawn stand-in for a photo: sky, sun and hills. */
+.photos-placeholder {
+  background:
+    radial-gradient(circle at 72% 30%, #ffe7a3 0 7%, transparent 7.5%),
+    radial-gradient(ellipse 70% 40% at 25% 100%, #3f7a4f 0 99%, transparent 100%),
+    radial-gradient(ellipse 80% 45% at 85% 105%, #2f6440 0 99%, transparent 100%),
+    linear-gradient(180deg, #7fb6e0 0%, #f2c49b 85%);
+}
+
+/* Caption on a dark fade, so it reads on any photo in any theme. */
+.photos-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 80px 32px 28px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+  color: #fff;
+  font-size: var(--text-small);
+}

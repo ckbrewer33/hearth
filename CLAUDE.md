@@ -26,7 +26,17 @@ Read README.md for the layout and for how to add a feature.
   - CSS sizes are px on that stage.
   - Touch targets are at least `var(--tap)` (88px).
   - The page itself never scrolls; a long list scrolls inside its card.
-- **Colours** come from the tokens in `web/src/styles.css`. No raw colours in feature CSS.
+- **Themes are data** (`web/src/theme/themes.ts`), applied by `applyTheme()` as CSS variables, so kid-made themes stored in the database will work the same way.
+  - A theme picks five colours, a font and corners. Everything else is derived with `color-mix()` in `styles.css`. Sizes are never themeable.
+  - Colours come in pairs; pick text by what it's painted on:
+    - `--on-bg` for text straight on the wall,
+    - `--on-surface` for text inside cards,
+    - `--accent-text` for accent-coloured text.
+  - Feature CSS uses only these variables, never raw colours. The exceptions are person colours, which are identity data, and photo overlays.
+  - Never `transition` a colour: when a theme swaps the variables underneath, an animated colour can get stuck on the old value.
+  - Fonts are bundled (`@fontsource-variable/*`), never system or CDN fonts, so the Pi looks like the dev machine.
+- **Wall widgets** live in `web/src/features/<name>/<Name>Widget.tsx` and take their data as props. A `use<Name>()` hook fetches the real data; `sample*.ts` files hold labelled made-up data until a feature is built.
+- **Icons** are SVGs in `web/src/components/Icon.tsx`, never emoji: the Pi has no colour emoji font.
 - **Migrations** are numbered SQL files, never edited after they ship. Tables are `STRICT` and prefixed with the feature id.
 
 ## Working with the owner

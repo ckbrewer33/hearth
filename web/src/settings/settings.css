@@ -317,3 +317,65 @@
   border-radius: calc(var(--radius-sm) * 0.6);
   background: var(--surface-raised);
 }
+
+/* ---- step-by-step instructions ---- */
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.4em;
+  line-height: 1.45;
+}
+
+.panel code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-raised);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+details.panel > summary {
+  cursor: pointer;
+  list-style-position: outside;
+}
+
+details.panel > summary h2 {
+  display: inline;
+}
+
+details.panel:not([open]) {
+  gap: 0;
+}
+
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  cursor: pointer;
+}
+
+.check-label input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+}
+
+.swatch-small {
+  width: 18px;
+  height: 18px;
+  cursor: inherit;
+}
+
+/* On a phone the person picker drops below the calendar's name instead of squeezing it. */
+.check-label.row-main {
+  flex: 1 1 220px;
+}
+
+.row .calendar-person {
+  flex: 0 1 220px;
+  min-width: 160px;
+}

@@ -1,9 +1,20 @@
+/*
+ * Days that don't fit whole wrap into a second column, which is off the edge
+ * and hidden, so the card never shows half a day.
+ */
 .calendar-days {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 28px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 28px 100px;
   min-height: 0;
   overflow: hidden;
+}
+
+.calendar-day {
+  width: 100%;
 }
 
 .calendar-day h3 {
@@ -55,4 +66,24 @@
 .calendar-people {
   display: flex;
   gap: 6px;
+}
+
+.calendar-nothing {
+  margin: 0;
+  color: var(--on-surface-muted);
+  font-size: var(--text-small);
+}
+
+.calendar-event.is-over {
+  opacity: 0.45;
+}
+
+.calendar-more {
+  padding-left: 170px; /* line up with the titles */
+  color: var(--on-surface-muted);
+  font-size: var(--text-small);
+}
+
+.calendar-stale {
+  color: var(--danger);
 }

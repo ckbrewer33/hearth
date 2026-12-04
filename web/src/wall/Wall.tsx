@@ -3,9 +3,10 @@ import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
 import { Clock } from './Clock';
 import { CalendarWidget } from '../features/calendar/CalendarWidget';
-import { sampleCalendar } from '../features/calendar/sampleCalendar';
+import { useCalendar } from '../features/calendar/useCalendar';
 import { ChoresWidget } from '../features/chores/ChoresWidget';
 import { useChoresToday } from '../features/chores/useChores';
+import { usePeople } from '../features/people/usePeople';
 import { GroceryCard } from '../features/grocery/GroceryCard';
 import { PhotosWidget } from '../features/photos/PhotosWidget';
 import { usePhotos } from '../features/photos/usePhotos';
@@ -26,6 +27,8 @@ export function Wall() {
   const weather = useWeather();
   const chores = useChoresToday();
   const photos = usePhotos(5 * 60_000);
+  const calendar = useCalendar();
+  const { people } = usePeople(5 * 60_000);
 
   return (
     <div className="wall-viewport">
@@ -47,9 +50,8 @@ export function Wall() {
           </div>
         </header>
         <main className="wall-grid">
-          {/* Widgets marked `sample` show made-up data until their feature is built. */}
           <div className="wall-calendar">
-            <CalendarWidget events={sampleCalendar()} sample />
+            <CalendarWidget calendar={calendar.calendar} people={people} error={calendar.error} />
           </div>
           <div className="wall-chores">
             <ChoresWidget days={chores.days} error={chores.error} onToggle={chores.setDone} />

@@ -5,6 +5,7 @@
 //
 //	HEARTH_ADDR  address to listen on (default ":8080")
 //	HEARTH_DB    database file (default "data/hearth.db")
+//	HEARTH_GOOGLE_FAKE  for testing only: the URL of `go run ./cmd/fakegoogle`
 package main
 
 import (
@@ -16,11 +17,14 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/ckbrewer33/hearth/internal/calendar"
 	"github.com/ckbrewer33/hearth/internal/chores"
 	"github.com/ckbrewer33/hearth/internal/db"
+	"github.com/ckbrewer33/hearth/internal/google"
 	"github.com/ckbrewer33/hearth/internal/grocery"
 	"github.com/ckbrewer33/hearth/internal/module"
 	"github.com/ckbrewer33/hearth/internal/people"
@@ -55,9 +59,12 @@ func run() error {
 	// (its tables stay in the database until you drop them).
 	settingsStore := settings.New(conn)
 	peopleModule := people.New(conn)
+	googleAccount := google.New(settingsStore, google.EndpointsFromEnv())
 	modules := []module.Module{
 		settingsStore,
 		peopleModule, // before features that refer to people
+		googleAccount,
+		calendar.New(conn, settingsStore, googleAccount, peopleModule),
 		chores.New(conn, peopleModule),
 		grocery.New(conn),
 		weather.New(settingsStore),
@@ -75,9 +82,19 @@ func run() error {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	// Stop cleanly on Ctrl-C or `systemctl stop`: finish in-flight requests, then close the database.
+	// Stop cleanly on Ctrl-C or `systemctl stop`: finish in-flight requests
+	// and background jobs, then close the database (the deferred conn.Close).
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	var background sync.WaitGroup
+	defer func() { stop(); background.Wait() }() // stop them even if the server failed to start
+	for _, m := range modules {
+		if r, ok := m.(module.Runner); ok {
+			background.Go(func() { r.Run(ctx) })
+		}
+	}
+
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

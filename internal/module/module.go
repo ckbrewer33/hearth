@@ -6,6 +6,7 @@
 package module
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"io/fs"
@@ -24,6 +25,13 @@ type Module interface {
 
 	// Routes registers the feature's HTTP handlers, e.g. "GET /api/grocery/items".
 	Routes(mux *http.ServeMux)
+}
+
+// Runner is a feature with work to do in the background, like syncing with
+// Google every few minutes. Run is started once, after migrations, and must
+// return soon after ctx is cancelled (when Hearth shuts down).
+type Runner interface {
+	Run(ctx context.Context)
 }
 
 // NoTables is the Migrations() of a feature that keeps no tables of its own.

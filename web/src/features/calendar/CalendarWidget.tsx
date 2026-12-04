@@ -1,77 +1,97 @@
+import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
-import { SampleTag } from '../../components/SampleTag';
-import type { Person } from '../people/samplePeople';
+import { localDate } from '../../lib/dates';
+import { useInterval } from '../../lib/useInterval';
+import type { Person } from '../people/usePeople';
+import type { CalendarData, CalendarEvent } from './useCalendar';
 import './calendar.css';
 
-export type CalendarEvent = {
-  id: string;
-  title: string;
-  /** Local date, YYYY-MM-DD. */
-  date: string;
-  /** "15:30", or null for an all-day event. */
-  time: string | null;
-  people: Person[];
+/** Most events shown for one day; the rest become "+3 more", so later days stay on screen. */
+const PER_DAY = 6;
+
+type Props = {
+  calendar: CalendarData | null;
+  people: Person[] | null;
+  error: string | null;
 };
 
-/** The next few days as an agenda, today first. */
-export function CalendarWidget({ events, sample = false }: { events: CalendarEvent[]; sample?: boolean }) {
-  const days = groupByDate(events);
+/** The next few days as an agenda, today first. Finished events fade. */
+export function CalendarWidget({ calendar, people, error }: Props) {
+  const now = useNow();
 
   return (
     <section className="card calendar">
       <header className="card-header">
         <h2>Calendar</h2>
-        {sample && <SampleTag />}
+        {calendar?.problem && <span className="card-meta calendar-stale">Not updating</span>}
       </header>
-      <div className="calendar-days">
-        {days.map(([date, dayEvents]) => (
-          <section key={date} className="calendar-day">
-            <h3>{dayLabel(date)}</h3>
-            {dayEvents.length === 0 ? (
-              <p className="card-empty">Nothing planned</p>
-            ) : (
-              <ul>
-                {dayEvents.map((event) => (
-                  <li key={event.id} className="calendar-event">
-                    <span className="calendar-time">{event.time ? formatTime(event.time) : 'All day'}</span>
-                    <span
-                      className="calendar-bar"
-                      style={{ background: event.people[0]?.color ?? 'var(--accent)' }}
-                    />
-                    <span className="calendar-title">{event.title}</span>
-                    <span className="calendar-people">
-                      {event.people.map((p) => (
-                        <Avatar key={p.id} name={p.name} color={p.color} size={48} />
-                      ))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
-      </div>
+      {error && <p className="card-error">{error}</p>}
+      {calendar && !calendar.hasCalendars && (
+        <p className="card-empty">
+          {calendar.connected ? 'Choose calendars to show in Settings.' : 'Connect Google Calendar in Settings.'}
+        </p>
+      )}
+      {calendar?.hasCalendars && (
+        <div className="calendar-days">
+          {calendar.days.map((day) => (
+            <section key={day.date} className="calendar-day">
+              <h3>{dayLabel(day.date)}</h3>
+              {day.events.length === 0 ? (
+                <p className="calendar-nothing">Nothing planned</p>
+              ) : (
+                <ul>
+                  {day.events.slice(0, day.events.length > PER_DAY ? PER_DAY - 1 : PER_DAY).map((event, i) => {
+                    const person = people?.find((p) => p.id === event.personId);
+                    return (
+                      <li key={i} className={isOver(event, now) ? 'calendar-event is-over' : 'calendar-event'}>
+                        <span className="calendar-time">{timeLabel(event)}</span>
+                        <span className="calendar-bar" style={{ background: event.color }} />
+                        <span className="calendar-title">{event.title}</span>
+                        {person && <Avatar name={person.name} color={person.color} size={48} />}
+                      </li>
+                    );
+                  })}
+                  {day.events.length > PER_DAY && (
+                    <li className="calendar-more">+{day.events.length - PER_DAY + 1} more</li>
+                  )}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
-function groupByDate(events: CalendarEvent[]): [string, CalendarEvent[]][] {
-  const byDate = new Map<string, CalendarEvent[]>();
-  for (const event of events) {
-    byDate.set(event.date, [...(byDate.get(event.date) ?? []), event]);
-  }
-  return [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b));
+/** The current time, updated every minute. */
+function useNow() {
+  const [now, setNow] = useState(() => Date.now());
+  useInterval(() => setNow(Date.now()), 60_000);
+  return now;
+}
+
+function isOver(event: CalendarEvent, now: number) {
+  if (event.allDay) return false; // all-day events last until the day ends
+  return new Date(event.end).getTime() <= now;
+}
+
+function timeLabel(event: CalendarEvent) {
+  if (event.allDay || (event.fromEarlier && event.continues)) return 'All day';
+  if (event.fromEarlier) return `Until ${clock(event.end)}`;
+  return clock(event.start);
+}
+
+/** "3:30 PM" or "15:30", as this device's language prefers. */
+function clock(dateTime: string) {
+  return new Date(dateTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
 function dayLabel(isoDate: string) {
-  const today = new Date().toLocaleDateString('en-CA');
-  const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA');
-  if (isoDate === today) return 'Today';
-  if (isoDate === tomorrow) return 'Tomorrow';
+  const today = new Date();
+  const tomorrow = new Date();
+  tomorrow.setDate(today.getDate() + 1);
+  if (isoDate === localDate(today)) return 'Today';
+  if (isoDate === localDate(tomorrow)) return 'Tomorrow';
   return new Date(isoDate + 'T12:00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
-}
-
-function formatTime(hhmm: string) {
-  const [h, m] = hhmm.split(':').map(Number);
-  return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }

@@ -112,17 +112,6 @@ svg.icon {
 }
 
 /* "sample data" label on widgets whose feature isn't built yet */
-.sample-tag {
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--on-surface);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* a person's coloured initial; the colour is the person's, not the theme's */
 .avatar {
   flex: none;

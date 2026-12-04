@@ -26,10 +26,10 @@
 
 .page-nav {
   display: flex;
+  flex-wrap: wrap; /* every section stays in sight, even on a phone */
   gap: 8px;
   max-width: 820px;
   margin: 20px auto;
-  overflow-x: auto;
 }
 
 .page-nav a {
@@ -270,7 +270,8 @@
   border-radius: 50%;
 }
 
-.panel a {
+/* Text links, not links styled as buttons. */
+.panel a:where(:not(.btn)) {
   color: var(--accent-text);
 }
 

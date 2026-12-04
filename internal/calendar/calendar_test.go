@@ -156,6 +156,11 @@ func TestCalendarSync(t *testing.T) {
 	if titles(res.Days[0]) != "Breakfast, Lunch, Late show>" || !strings.Contains(res.Problem, "Connect again") || res.Connected {
 		t.Fatalf("after revoke: %q %+v", titles(res.Days[0]), res.Status)
 	}
+	// ...and keeps saying so on later syncs.
+	apitest.Expect(t, f.api, 200, "POST", "/api/calendar/sync", "")
+	if res = events(t, f.api, 1); !strings.Contains(res.Problem, "Connect again") {
+		t.Fatalf("second sync after revoke: %+v", res.Status)
+	}
 
 	// Unchoosing a calendar takes its events away at once.
 	apitest.Expect(t, f.api, 200, "PUT", "/api/calendar/sources", `[{"id":"en.usa#holiday@group.v.calendar.google.com","name":"Holidays","color":"#16a765"}]`)

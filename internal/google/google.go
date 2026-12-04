@@ -331,8 +331,7 @@ func (g *Google) handleSetClient(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A token belongs to the client that got it, so a new client means connecting again.
-	g.forget()
-	if err := g.settings.Delete(keyToken); err != nil {
+	if err := g.forget(keyToken); err != nil {
 		httpx.InternalError(w, "google client", err)
 		return
 	}
@@ -344,32 +343,36 @@ func (g *Google) handleSetClient(w http.ResponseWriter, r *http.Request) {
 }
 
 func (g *Google) handleDeleteClient(w http.ResponseWriter, r *http.Request) {
-	g.forget()
-	for _, key := range []string{keyToken, keyClient} {
-		if err := g.settings.Delete(key); err != nil {
-			httpx.InternalError(w, "google client", err)
-			return
-		}
+	if err := g.forget(keyToken, keyClient); err != nil {
+		httpx.InternalError(w, "google client", err)
+		return
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (g *Google) handleDisconnect(w http.ResponseWriter, r *http.Request) {
-	g.forget()
-	if err := g.settings.Delete(keyToken); err != nil {
+	if err := g.forget(keyToken); err != nil {
 		httpx.InternalError(w, "google disconnect", err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// forget drops the in-memory token, so the next call reads settings again.
-func (g *Google) forget() {
+// forget drops the in-memory token, so the next call reads settings again,
+// and deletes the given settings. Both happen under the lock, so a call to
+// Google running meanwhile can't save the old token back.
+func (g *Google) forget(deleteKeys ...string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	g.source = nil
 	g.saved = ""
 	g.problem = ""
+	for _, key := range deleteKeys {
+		if err := g.settings.Delete(key); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // handleConnect starts the sign-in: the browser is sent to Google's consent
@@ -446,7 +449,10 @@ func (g *Google) handleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	g.forget()
+	if err := g.forget(); err != nil {
+		httpx.InternalError(w, "google callback", err)
+		return
+	}
 	if err := g.settings.Set(keyToken, tok); err != nil {
 		httpx.InternalError(w, "google callback", err)
 		return

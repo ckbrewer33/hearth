@@ -138,8 +138,13 @@ func (c *Calendar) Sync(ctx context.Context) error {
 	if _, err := c.db.Exec(`DELETE FROM calendar_events WHERE calendar_id NOT IN (SELECT value FROM json_each(?))`, string(idsJSON)); err != nil {
 		return err
 	}
-	if len(sources) == 0 || !c.google.Connected() {
+	if len(sources) == 0 {
 		c.setStatus(time.Time{}, "")
+		return nil
+	}
+	if !c.google.Connected() {
+		// Keep saying so every time, or the wall would quietly show an ageing copy.
+		c.setStatus(c.lastSynced(), "Google isn't connected any more. Connect again in Settings → Google.")
 		return nil
 	}
 
@@ -270,6 +275,12 @@ func toStored(calendarID string, e googleEvent) (storedEvent, bool) {
 	}
 	s.start, s.end = start.UTC().Format(time.RFC3339), end.UTC().Format(time.RFC3339)
 	return s, true
+}
+
+func (c *Calendar) lastSynced() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.syncedAt
 }
 
 func (c *Calendar) setStatus(at time.Time, problem string) {

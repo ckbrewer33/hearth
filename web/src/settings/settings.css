@@ -273,3 +273,20 @@
 .panel a {
   color: var(--accent-text);
 }
+
+.day-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.day-picker .btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.person-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

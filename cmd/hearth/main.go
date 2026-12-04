@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ckbrewer33/hearth/internal/chores"
 	"github.com/ckbrewer33/hearth/internal/db"
 	"github.com/ckbrewer33/hearth/internal/grocery"
 	"github.com/ckbrewer33/hearth/internal/module"
@@ -51,9 +52,11 @@ func run() error {
 	// Every feature is one line here. Remove a line and the feature is gone
 	// (its tables stay in the database until you drop them).
 	settingsStore := settings.New(conn)
+	peopleModule := people.New(conn)
 	modules := []module.Module{
 		settingsStore,
-		people.New(conn), // before features that refer to people
+		peopleModule, // before features that refer to people
+		chores.New(conn, peopleModule),
 		grocery.New(conn),
 		weather.New(settingsStore),
 	}

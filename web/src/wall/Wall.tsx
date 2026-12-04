@@ -5,7 +5,7 @@ import { Clock } from './Clock';
 import { CalendarWidget } from '../features/calendar/CalendarWidget';
 import { sampleCalendar } from '../features/calendar/sampleCalendar';
 import { ChoresWidget } from '../features/chores/ChoresWidget';
-import { sampleChores } from '../features/chores/sampleChores';
+import { useChoresToday } from '../features/chores/useChores';
 import { GroceryCard } from '../features/grocery/GroceryCard';
 import { PhotosWidget } from '../features/photos/PhotosWidget';
 import { WeatherWidget } from '../features/weather/WeatherWidget';
@@ -23,6 +23,7 @@ export const WALL_HEIGHT = 1440;
 export function Wall() {
   const scale = useFitScale();
   const weather = useWeather();
+  const chores = useChoresToday();
 
   return (
     <div className="wall-viewport">
@@ -49,7 +50,7 @@ export function Wall() {
             <CalendarWidget events={sampleCalendar()} sample />
           </div>
           <div className="wall-chores">
-            <ChoresWidget people={sampleChores()} sample />
+            <ChoresWidget days={chores.days} error={chores.error} onToggle={chores.setDone} />
           </div>
           <div className="wall-photos">
             <PhotosWidget photo={{ id: 'sample', url: null, caption: 'Lake trip · last summer' }} sample />

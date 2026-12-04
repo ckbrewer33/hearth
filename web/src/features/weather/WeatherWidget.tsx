@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '../../components/Icon';
+import { weekdayShort } from '../../lib/dates';
 import type { Forecast } from './useWeather';
 import './weather.css';
 
@@ -28,7 +29,7 @@ export function WeatherWidget({ forecast, error }: { forecast: Forecast | null; 
       <ol className="weather-days">
         {days.map((day) => (
           <li key={day.date}>
-            <span className="weather-day-name">{weekday(day.date)}</span>
+            <span className="weather-day-name">{weekdayShort(day.date)}</span>
             <Icon name={day.condition} size={44} />
             <span>
               {day.high}° <span className="weather-low">{day.low}°</span>
@@ -38,8 +39,4 @@ export function WeatherWidget({ forecast, error }: { forecast: Forecast | null; 
       </ol>
     </section>
   );
-}
-
-function weekday(isoDate: string) {
-  return new Date(isoDate + 'T12:00:00').toLocaleDateString([], { weekday: 'short' });
 }

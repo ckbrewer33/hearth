@@ -7,6 +7,9 @@
 //	PATCH  /api/grocery/items/{id}   {"done": true} checks it off, {"done": false} puts it back
 //	DELETE /api/grocery/items/{id}   removes one item
 //	DELETE /api/grocery/done         removes every checked item
+//
+// The list can also be kept in step with a Google Tasks list, so it can be
+// edited from the Google Tasks app on a phone; see sync.go for that and its routes.
 package grocery
 
 import (
@@ -16,10 +19,13 @@ import (
 	"io/fs"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
+	"github.com/ckbrewer33/hearth/internal/google"
 	"github.com/ckbrewer33/hearth/internal/httpx"
+	"github.com/ckbrewer33/hearth/internal/settings"
 )
 
 //go:embed migrations/*.sql
@@ -36,12 +42,20 @@ type Item struct {
 }
 
 type Module struct {
-	db  *sql.DB
-	now func() time.Time // replaceable in tests
+	db       *sql.DB
+	settings *settings.Store
+	google   *google.Google
+	now      func() time.Time // replaceable in tests
+
+	syncing sync.Mutex    // one Google sync at a time
+	nudge   chan struct{} // a local change: sync soon
+
+	statusMu sync.Mutex
+	status   syncStatus
 }
 
-func New(db *sql.DB) *Module {
-	return &Module{db: db, now: time.Now}
+func New(db *sql.DB, store *settings.Store, g *google.Google) *Module {
+	return &Module{db: db, settings: store, google: g, now: time.Now, nudge: make(chan struct{}, 1)}
 }
 
 func (m *Module) Name() string { return "grocery" }
@@ -60,6 +74,7 @@ func (m *Module) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /api/grocery/items/{id}", m.handleUpdate)
 	mux.HandleFunc("DELETE /api/grocery/items/{id}", m.handleRemove)
 	mux.HandleFunc("DELETE /api/grocery/done", m.handleClearDone)
+	m.syncRoutes(mux)
 }
 
 // ---- handlers ----
@@ -101,7 +116,7 @@ func (m *Module) handleAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := m.db.Exec(`INSERT INTO grocery_items (name, created_at) VALUES (?, ?)`, name, stamp(m.now()))
+	res, err := m.db.Exec(`INSERT INTO grocery_items (name, created_at, changes) VALUES (?, ?, 1)`, name, stamp(m.now()))
 	if err != nil {
 		httpx.InternalError(w, "grocery", err)
 		return
@@ -112,6 +127,7 @@ func (m *Module) handleAdd(w http.ResponseWriter, r *http.Request) {
 		httpx.InternalError(w, "grocery", err)
 		return
 	}
+	m.changed()
 	httpx.JSON(w, http.StatusCreated, item)
 }
 
@@ -135,7 +151,8 @@ func (m *Module) handleUpdate(w http.ResponseWriter, r *http.Request) {
 	if *body.Done {
 		doneAt = stamp(m.now())
 	}
-	res, err := m.db.Exec(`UPDATE grocery_items SET done = ?, done_at = ? WHERE id = ?`, *body.Done, doneAt, id)
+	res, err := m.db.Exec(`UPDATE grocery_items SET done = ?, done_at = ?, changes = changes + 1
+		WHERE id = ? AND deleted = 0`, *body.Done, doneAt, id)
 	if err != nil {
 		httpx.InternalError(w, "grocery", err)
 		return
@@ -149,6 +166,7 @@ func (m *Module) handleUpdate(w http.ResponseWriter, r *http.Request) {
 		httpx.InternalError(w, "grocery", err)
 		return
 	}
+	m.changed()
 	httpx.JSON(w, http.StatusOK, item)
 }
 
@@ -157,31 +175,54 @@ func (m *Module) handleRemove(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res, err := m.db.Exec(`DELETE FROM grocery_items WHERE id = ?`, id)
+	n, err := m.remove(`id = ?`, id)
 	if err != nil {
 		httpx.InternalError(w, "grocery", err)
 		return
 	}
-	if n, _ := res.RowsAffected(); n == 0 {
+	if n == 0 {
 		httpx.Error(w, http.StatusNotFound, "no such item")
 		return
 	}
+	m.changed()
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (m *Module) handleClearDone(w http.ResponseWriter, r *http.Request) {
-	res, err := m.db.Exec(`DELETE FROM grocery_items WHERE done = 1`)
+	n, err := m.remove(`done = 1`)
 	if err != nil {
 		httpx.InternalError(w, "grocery", err)
 		return
 	}
-	n, _ := res.RowsAffected()
+	m.changed()
 	httpx.JSON(w, http.StatusOK, map[string]int64{"removed": n})
+}
+
+// remove takes items off the list. Items Google has never seen go at once;
+// the others stay hidden, marked deleted, until the sync has told Google.
+func (m *Module) remove(where string, args ...any) (int64, error) {
+	tx, err := m.db.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	gone, err := tx.Exec(`DELETE FROM grocery_items WHERE deleted = 0 AND google_id IS NULL AND `+where, args...)
+	if err != nil {
+		return 0, err
+	}
+	hidden, err := tx.Exec(`UPDATE grocery_items SET deleted = 1, changes = changes + 1 WHERE deleted = 0 AND `+where, args...)
+	if err != nil {
+		return 0, err
+	}
+	a, _ := gone.RowsAffected()
+	b, _ := hidden.RowsAffected()
+	return a + b, tx.Commit()
 }
 
 // ---- queries ----
 
-const selectItem = `SELECT id, name, done, created_at, done_at FROM grocery_items`
+// selectItem reads the list as people see it: without items deleted but not yet synced.
+const selectItem = `SELECT id, name, done, created_at, done_at FROM grocery_items WHERE deleted = 0`
 
 func (m *Module) list() ([]Item, error) {
 	rows, err := m.db.Query(selectItem + ` ORDER BY done, created_at, id`)
@@ -202,12 +243,12 @@ func (m *Module) list() ([]Item, error) {
 }
 
 func (m *Module) get(id int64) (Item, error) {
-	return scanItem(m.db.QueryRow(selectItem+` WHERE id = ?`, id))
+	return scanItem(m.db.QueryRow(selectItem+` AND id = ?`, id))
 }
 
 // findUnchecked returns the unchecked item with this name (ignoring case), or nil.
 func (m *Module) findUnchecked(name string) (*Item, error) {
-	item, err := scanItem(m.db.QueryRow(selectItem+` WHERE done = 0 AND lower(name) = lower(?) LIMIT 1`, name))
+	item, err := scanItem(m.db.QueryRow(selectItem+` AND done = 0 AND lower(name) = lower(?) LIMIT 1`, name))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

@@ -69,6 +69,9 @@ type Server struct {
 	// PageSize forces small pages, to exercise paging. 0 means Google's defaults.
 	PageSize int
 
+	// Fail, if set, picks API requests to answer with a 500 (set it before use).
+	Fail func(r *http.Request) bool
+
 	mu        sync.Mutex
 	calendars []Calendar
 	events    map[string][]Event // by calendar id
@@ -132,7 +135,7 @@ func (s *Server) AddTask(listID, title string, completed bool) string {
 	defer s.mu.Unlock()
 	t := &Task{ID: s.id("task"), Title: title, Status: "needsAction", Updated: now()}
 	if completed {
-		t.Status, t.Completed = "completed", now()
+		t.Status, t.Completed, t.Hidden = "completed", now(), true
 	}
 	s.tasks[listID] = append(s.tasks[listID], t)
 	return t.ID
@@ -150,13 +153,48 @@ func (s *Server) EditTask(listID, taskID string, edit func(*Task)) {
 	}
 }
 
-// Tasks returns the visible tasks in a list (not deleted, not hidden), as "title" or "title ✓".
+// CompleteTask ticks a task off as the Google Tasks app does: completed, and
+// "hidden" (the API only lists it with showHidden=true).
+func (s *Server) CompleteTask(listID, taskID string) {
+	s.EditTask(listID, taskID, func(t *Task) { t.Status, t.Completed, t.Hidden = "completed", now(), true })
+}
+
+// DeleteTask deletes a task as the Google Tasks app does.
+func (s *Server) DeleteTask(listID, taskID string) {
+	s.EditTask(listID, taskID, func(t *Task) { t.Deleted = true })
+}
+
+// DeleteTaskList deletes a whole list.
+func (s *Server) DeleteTaskList(listID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i, l := range s.lists {
+		if l.ID == listID {
+			s.lists = append(s.lists[:i], s.lists[i+1:]...)
+			return
+		}
+	}
+}
+
+// TaskID finds a task by title (not deleted), or "".
+func (s *Server) TaskID(listID, title string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, t := range s.tasks[listID] {
+		if t.Title == title && !t.Deleted {
+			return t.ID
+		}
+	}
+	return ""
+}
+
+// Tasks returns the tasks in a list that aren't deleted, as "title" or "title ✓".
 func (s *Server) Tasks(listID string) []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var out []string
 	for _, t := range s.tasks[listID] {
-		if t.Deleted || t.Hidden {
+		if t.Deleted {
 			continue
 		}
 		if t.Status == "completed" {
@@ -216,6 +254,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.authorize(w, r)
 	case r.URL.Path == "/token":
 		s.token(w, r)
+	case s.Fail != nil && s.Fail(r):
+		apiError(w, http.StatusInternalServerError, "Backend Error")
 	case strings.HasPrefix(r.URL.Path, "/calendar/v3/"):
 		if s.authorized(w, r) {
 			s.calendarAPI(w, r, strings.TrimPrefix(r.URL.Path, "/calendar/v3"))
@@ -445,7 +485,7 @@ func (s *Server) tasksAPI(w http.ResponseWriter, r *http.Request, path string) {
 			if status == "completed" {
 				task.Completed = now()
 			} else {
-				task.Completed = ""
+				task.Completed, task.Hidden = "", false
 			}
 		}
 		task.Updated = now()

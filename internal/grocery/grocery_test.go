@@ -4,36 +4,44 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/ckbrewer33/hearth/internal/db"
-	"github.com/ckbrewer33/hearth/internal/module"
+	"github.com/ckbrewer33/hearth/internal/apitest"
+	"github.com/ckbrewer33/hearth/internal/google"
+	"github.com/ckbrewer33/hearth/internal/google/fakegoogle"
+	"github.com/ckbrewer33/hearth/internal/settings"
 )
 
 // newTestAPI returns the grocery API backed by a fresh database file.
-// The clock advances one second per read, so items get distinct, ordered timestamps.
 func newTestAPI(t *testing.T) http.Handler {
-	t.Helper()
-	conn, err := db.Open(filepath.Join(t.TempDir(), "test.db"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
+	return newFixture(t).api
+}
 
-	m := New(conn)
+type fixture struct {
+	api   http.Handler
+	m     *Module
+	fake  *fakegoogle.Server
+	store *settings.Store
+}
+
+// newFixture is the grocery API with a fake Google, not yet connected.
+// The clock advances one second per read, so items get distinct, ordered timestamps.
+func newFixture(t *testing.T) fixture {
+	t.Helper()
+	fake := fakegoogle.New()
+	fakeServer := httptest.NewServer(fake)
+	t.Cleanup(fakeServer.Close)
+
+	conn := apitest.Open(t)
+	store := settings.New(conn)
+	g := google.New(store, google.FakeAt(fakeServer.URL))
+	m := New(conn, store, g)
 	clock := time.Date(2026, 12, 4, 9, 0, 0, 0, time.UTC)
 	m.now = func() time.Time { clock = clock.Add(time.Second); return clock }
-
-	if err := module.Migrate(conn, []module.Module{m}); err != nil {
-		t.Fatal(err)
-	}
-	mux := http.NewServeMux()
-	m.Routes(mux)
-	return mux
+	return fixture{apitest.Serve(t, conn, store, g, m), m, fake, store}
 }
 
 func call(t *testing.T, h http.Handler, method, path, body string) *httptest.ResponseRecorder {

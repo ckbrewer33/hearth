@@ -66,7 +66,7 @@ func run() error {
 		googleAccount,
 		calendar.New(conn, settingsStore, googleAccount, peopleModule),
 		chores.New(conn, peopleModule),
-		grocery.New(conn, settingsStore, googleAccount),
+		grocery.New(conn),
 		weather.New(settingsStore),
 		// Photos live next to the database: on the Pi that's /var/lib/hearth, the one folder the service may write to.
 		photos.New(conn, filepath.Join(filepath.Dir(dbPath), "photos")),

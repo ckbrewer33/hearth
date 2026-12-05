@@ -1,6 +1,5 @@
-// Command fakegoogle runs a pretend Google, seeded with sample calendars,
-// events and a grocery list, so the Google features can be tried in a browser
-// without a real Google account:
+// Command fakegoogle runs a pretend Google, seeded with sample calendars and
+// events, so the calendar can be tried in a browser without a Google account:
 //
 //	go run ./cmd/fakegoogle                       # listens on 127.0.0.1:9999
 //	HEARTH_GOOGLE_FAKE=http://127.0.0.1:9999 make dev
@@ -12,7 +11,6 @@ package main
 
 import (
 	"flag"
-	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -27,41 +25,7 @@ func main() {
 	fake := fakegoogle.New()
 	seed(fake)
 	log.Printf("fake Google on http://%s (client id %q, secret %q)", *addr, fakegoogle.ClientID, fakegoogle.ClientSecret)
-	log.Fatal(http.ListenAndServe(*addr, withPhone(fake)))
-}
-
-// withPhone adds /phone/... endpoints that change a task list the way the
-// Google Tasks app on a phone would, for trying the grocery sync by hand:
-//
-//	curl 'http://127.0.0.1:9999/phone/tasks?list=groceries'
-//	curl -X POST 'http://127.0.0.1:9999/phone/add?list=groceries&title=Butter'
-//	curl -X POST 'http://127.0.0.1:9999/phone/tick?list=groceries&title=Butter'
-//	curl -X POST 'http://127.0.0.1:9999/phone/delete?list=groceries&title=Butter'
-func withPhone(fake *fakegoogle.Server) http.Handler {
-	mux := http.NewServeMux()
-	mux.Handle("/", fake)
-	mux.HandleFunc("GET /phone/tasks", func(w http.ResponseWriter, r *http.Request) {
-		for _, t := range fake.Tasks(r.URL.Query().Get("list")) {
-			fmt.Fprintln(w, t)
-		}
-	})
-	mux.HandleFunc("POST /phone/{action}", func(w http.ResponseWriter, r *http.Request) {
-		list, title := r.URL.Query().Get("list"), r.URL.Query().Get("title")
-		id := fake.TaskID(list, title)
-		switch r.PathValue("action") {
-		case "add":
-			fake.AddTask(list, title, false)
-		case "tick":
-			fake.CompleteTask(list, id)
-		case "delete":
-			fake.DeleteTask(list, id)
-		default:
-			http.NotFound(w, r)
-			return
-		}
-		fmt.Fprintln(w, "ok")
-	})
-	return mux
+	log.Fatal(http.ListenAndServe(*addr, fake))
 }
 
 func seed(f *fakegoogle.Server) {
@@ -106,11 +70,4 @@ func seed(f *fakegoogle.Server) {
 	for _, ev := range events {
 		f.AddEvent(ev.cal, ev.e)
 	}
-
-	f.AddTaskList(fakegoogle.TaskList{ID: "mine", Title: "My Tasks"})
-	f.AddTaskList(fakegoogle.TaskList{ID: "groceries", Title: "Groceries"})
-	f.AddTask("groceries", "Bananas", false)
-	f.AddTask("groceries", "Oat milk", false)
-	f.AddTask("groceries", "Coffee", true)
-	f.AddTask("mine", "Renew passport", false)
 }

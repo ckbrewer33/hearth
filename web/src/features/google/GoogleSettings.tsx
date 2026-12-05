@@ -4,7 +4,7 @@ import { ConfirmButton } from '../../settings/ConfirmButton';
 import { onHearthMachine, useGoogle } from './useGoogle';
 
 /**
- * Connecting a Google account, for the calendar and the grocery list.
+ * Connecting a Google account, for the calendar.
  * The setup steps are long because Google makes every app register itself;
  * deploy/GOOGLE-SETUP.md has the same steps with more detail.
  */
@@ -29,13 +29,10 @@ export function GoogleSettings() {
 
         {status.connected ? (
           <>
-            <p>Google is connected. Hearth reads your calendars and keeps the grocery list in Google Tasks.</p>
+            <p>Google is connected. Hearth can read your calendars (it never changes them).</p>
             <div className="field-row">
               <Link className="btn btn-primary" to="/settings/calendar">
                 Choose calendars
-              </Link>
-              <Link className="btn" to="/settings/grocery">
-                Choose a grocery list
               </Link>
               <ConfirmButton label="Disconnect" confirmLabel="Really disconnect?" onConfirm={disconnect} />
             </div>
@@ -67,7 +64,7 @@ function ConnectStep() {
   if (onHearthMachine()) {
     return (
       <>
-        <p>Last step: sign in to Google and allow Hearth to see your calendars and tasks.</p>
+        <p>Last step: sign in to Google and allow Hearth to see your calendars.</p>
         {/* A plain link, not a fetch: the browser leaves for Google and comes back. */}
         <a className="btn btn-primary" href="/api/google/connect">
           Connect Google
@@ -140,8 +137,8 @@ function SetupSteps({ open }: { open: boolean }) {
           Google account whose calendars you want, and create a project called <strong>Hearth</strong>.
         </li>
         <li>
-          In <strong>APIs &amp; Services → Library</strong>, find and <strong>Enable</strong> both the{' '}
-          <strong>Google Calendar API</strong> and the <strong>Google Tasks API</strong>.
+          In <strong>APIs &amp; Services → Library</strong>, find the <strong>Google Calendar API</strong> and press{' '}
+          <strong>Enable</strong>.
         </li>
         <li>
           Open <strong>Google Auth Platform</strong> (the OAuth consent screen) and press <strong>Get started</strong>.

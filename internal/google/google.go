@@ -1,5 +1,4 @@
-// Package google connects Hearth to one Google account, for the calendar and
-// the grocery list's Google Tasks sync.
+// Package google connects Hearth to one Google account, for the calendar.
 //
 // Google needs to know which app is asking, so the family creates their own
 // "Desktop app" OAuth client in Google Cloud (deploy/GOOGLE-SETUP.md walks
@@ -48,10 +47,9 @@ const (
 	settingsPage = "/settings/google"
 )
 
-// Scopes: read the calendars, and read and write Google Tasks (the grocery list).
+// Scopes: read the calendars, and nothing else.
 var scopes = []string{
 	"https://www.googleapis.com/auth/calendar.readonly",
-	"https://www.googleapis.com/auth/tasks",
 }
 
 // ErrNotConnected means no Google account is connected (or Google withdrew access).
@@ -59,14 +57,13 @@ var ErrNotConnected = errors.New("google: not connected")
 
 // Endpoints are where Google lives. Tests and the browser fake swap them.
 type Endpoints struct {
-	Auth, Token, Calendar, Tasks string
+	Auth, Token, Calendar string
 }
 
 var RealGoogle = Endpoints{
 	Auth:     "https://accounts.google.com/o/oauth2/v2/auth",
 	Token:    "https://oauth2.googleapis.com/token",
 	Calendar: "https://www.googleapis.com/calendar/v3",
-	Tasks:    "https://tasks.googleapis.com/tasks/v1",
 }
 
 // FakeAt returns the endpoints of a fakegoogle server at base, e.g. "http://127.0.0.1:9999".
@@ -76,7 +73,6 @@ func FakeAt(base string) Endpoints {
 		Auth:     base + "/o/oauth2/v2/auth",
 		Token:    base + "/token",
 		Calendar: base + "/calendar/v3",
-		Tasks:    base + "/tasks/v1",
 	}
 }
 
@@ -127,9 +123,8 @@ func New(store *settings.Store, ep Endpoints) *Google {
 func (g *Google) Name() string      { return "google" }
 func (g *Google) Migrations() fs.FS { return module.NoTables }
 
-// CalendarAPI and TasksAPI are the base URLs of the two APIs Hearth uses.
+// CalendarAPI is the base URL of the Calendar API.
 func (g *Google) CalendarAPI() string { return g.ep.Calendar }
-func (g *Google) TasksAPI() string    { return g.ep.Tasks }
 
 func (g *Google) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/google/status", g.handleStatus)

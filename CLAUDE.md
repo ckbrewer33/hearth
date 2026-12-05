@@ -40,7 +40,7 @@ Read README.md for the layout and for how to add a feature.
 - **Migrations** are numbered SQL files, never edited after they ship. Tables are `STRICT` and prefixed with the feature id.
 - **One database connection.** `db.Open` allows a single connection, so never run a query while a `rows` loop is open, and never hold a transaction (or open rows) across a call to Google or any other network service: fetch first, then write.
 - **Google** (`internal/google`): features call `Get`/`Send`, which refresh and save the token. Tests and `make dev-fake` use `internal/google/fakegoogle`, which copies the real APIs' quirks; when you rely on a new Google behaviour, add it to the fake and say so. Never log tokens or the client secret.
-- **Syncs never delete on doubt.** A sync may treat "missing from Google" as deleted only after reading the whole list successfully; a missing list, a failed page or a lost connection deletes nothing.
+- **Syncs keep the last good copy.** When Google can't be reached, or a calendar fails to load, the wall keeps showing what it had and says it's not updating; nothing is wiped on doubt.
 
 ## Working with the owner
 

@@ -51,7 +51,7 @@ To stop typing `PI=...` every time, put `export PI=you@hearth.local` in your she
 
 ## 4. Connect Google (optional)
 
-For the calendar and the Google Tasks grocery list, follow
+To show Google Calendars on the wall, follow
 [GOOGLE-SETUP.md](GOOGLE-SETUP.md).
 
 ## Day to day

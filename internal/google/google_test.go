@@ -73,12 +73,13 @@ func getStatus(t *testing.T, api http.Handler) map[string]any {
 
 func TestConnectAndCallGoogle(t *testing.T) {
 	api, g, fake := setup(t)
-	fake.AddTaskList(fakegoogle.TaskList{ID: "groceries", Title: "Groceries"})
+	fake.AddCalendar(fakegoogle.Calendar{ID: "family", Summary: "Family", Color: "#9fe1e7"})
+	calendars := g.CalendarAPI() + "/users/me/calendarList"
 
 	if s := getStatus(t, api); s["connected"] != false || s["hasClient"] != false {
 		t.Fatalf("status before %+v", s)
 	}
-	if err := g.Get(context.Background(), g.TasksAPI()+"/users/@me/lists", nil); !errors.Is(err, ErrNotConnected) {
+	if err := g.Get(context.Background(), calendars, nil); !errors.Is(err, ErrNotConnected) {
 		t.Fatalf("call before connecting: %v", err)
 	}
 
@@ -90,32 +91,33 @@ func TestConnectAndCallGoogle(t *testing.T) {
 		t.Fatalf("status after %+v", s)
 	}
 
-	var lists struct{ Items []fakegoogle.TaskList }
-	if err := g.Get(context.Background(), g.TasksAPI()+"/users/@me/lists", &lists); err != nil {
+	var list struct{ Items []fakegoogle.Calendar }
+	if err := g.Get(context.Background(), calendars, &list); err != nil {
 		t.Fatal(err)
 	}
-	if len(lists.Items) != 1 || lists.Items[0].Title != "Groceries" {
-		t.Fatalf("lists %+v", lists)
+	if len(list.Items) != 1 || list.Items[0].Summary != "Family" {
+		t.Fatalf("calendars %+v", list)
 	}
 
 	// Google drops the access token early: Hearth refreshes once and carries on.
 	fake.RevokeAccessTokens()
-	if err := g.Send(context.Background(), "POST", g.TasksAPI()+"/lists/groceries/tasks", map[string]string{"title": "Milk"}, nil); err != nil {
+	list.Items = nil
+	if err := g.Get(context.Background(), calendars, &list); err != nil {
 		t.Fatal(err)
 	}
-	if fake.Refreshes != 1 || strings.Join(fake.Tasks("groceries"), ",") != "Milk" {
-		t.Fatalf("refreshes %d, tasks %v", fake.Refreshes, fake.Tasks("groceries"))
+	if fake.Refreshes != 1 || len(list.Items) != 1 {
+		t.Fatalf("refreshes %d, calendars %+v", fake.Refreshes, list)
 	}
 
 	// The refreshed token was saved: a restarted Hearth (a new Google value) uses it without refreshing.
 	restarted := New(g.settings, g.ep)
-	if err := restarted.Get(context.Background(), g.TasksAPI()+"/users/@me/lists", nil); err != nil || fake.Refreshes != 1 {
+	if err := restarted.Get(context.Background(), calendars, nil); err != nil || fake.Refreshes != 1 {
 		t.Fatalf("after restart: %v, refreshes %d", err, fake.Refreshes)
 	}
 
 	// Access removed in the Google account: Hearth says so and shows as not connected.
 	fake.RevokeRefreshTokens()
-	if err := g.Get(context.Background(), g.TasksAPI()+"/users/@me/lists", nil); !errors.Is(err, ErrNotConnected) {
+	if err := g.Get(context.Background(), calendars, nil); !errors.Is(err, ErrNotConnected) {
 		t.Fatalf("after revoke: %v", err)
 	}
 	if s := getStatus(t, api); s["connected"] != false || !strings.Contains(s["problem"].(string), "withdrew") {

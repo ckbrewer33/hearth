@@ -56,11 +56,11 @@ export function Wall() {
           <div className="wall-chores">
             <ChoresWidget days={chores.days} error={chores.error} onToggle={chores.setDone} />
           </div>
-          <div className="wall-photos">
-            <PhotosWidget photos={photos.photos} />
-          </div>
           <div className="wall-grocery">
             <GroceryCard />
+          </div>
+          <div className="wall-photos">
+            <PhotosWidget photos={photos.photos} />
           </div>
         </main>
       </div>

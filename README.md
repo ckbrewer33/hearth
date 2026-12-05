@@ -34,7 +34,8 @@ cmd/hearth/main.go         starts everything; the list of features lives here
 cmd/fakegoogle/            a pretend Google for trying the Google features
 internal/db/               opens SQLite, runs migrations
 internal/module/           what a feature must provide (the Module interface)
-internal/server/           health check, /api/version, serving the React app
+internal/server/           health check, /api/version, the parents' lock on changes, serving the React app
+internal/auth/             parents' PINs and unlock sessions
 internal/httpx/            JSON helpers shared by every handler
 internal/apitest/          helpers for tests that drive the API
 internal/settings/         small JSON settings, keyed "<feature>.<name>"
@@ -63,10 +64,13 @@ Use `grocery` as the template:
    - a `<Name>Widget.tsx` component for the wall, taking its data as props,
    - a `<Name>Settings.tsx` section, added to `SECTIONS` in `web/src/settings/SettingsPage.tsx`.
 4. **Show it:** place the widget in `web/src/wall/Wall.tsx`.
-5. **Background work** (syncing with something, say): give the module a
+5. **Who may change it:** every change (POST, PUT, PATCH, DELETE) needs a
+   parent's PIN once one is set. If kids should be able to do something from
+   the wall, add its route to `openToEveryone` in `internal/server/server.go`.
+6. **Background work** (syncing with something, say): give the module a
    `Run(ctx)` method (`module.Runner`); `main.go` starts it and stops it before the
    database closes.
-6. **Test it:** add a Go test that drives the API with `httptest`, as in `internal/grocery/grocery_test.go`.
+7. **Test it:** add a Go test that drives the API with `httptest`, as in `internal/grocery/grocery_test.go`.
 
 Tables are prefixed with the feature id (`grocery_items`). Migration files are
 numbered (`001_items.sql`, `002_...`) and are never edited once shipped. To

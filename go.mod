@@ -3,6 +3,7 @@ module github.com/ckbrewer33/hearth
 go 1.27.4
 
 require (
+	golang.org/x/crypto v0.60.0
 	golang.org/x/image v0.48.0
 	golang.org/x/oauth2 v0.38.0
 	modernc.org/sqlite v1.64.0

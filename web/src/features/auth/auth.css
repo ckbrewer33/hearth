@@ -1,0 +1,113 @@
+/* The PIN pad. It's used outside the scaled wall stage (over the wall, and in
+   Settings), so its sizes are ordinary page pixels. */
+
+.pin-pad {
+  --key: 84px; /* about 2cm on the wall's screen; three still fit on a phone */
+  font-size: 1rem; /* not the wall's big text, when it's shown over the wall */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 400px);
+  margin: 0 auto;
+  padding: 28px 24px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--on-surface);
+  text-align: center;
+}
+
+.pin-pad h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.pin-hint {
+  margin: 0;
+  color: var(--on-surface-muted);
+}
+
+.pin-dots {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.pin-dot {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--on-surface-muted);
+  border-radius: 50%;
+}
+
+.pin-dot.filled {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.pin-error {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--danger);
+}
+
+.pin-keys {
+  display: grid;
+  grid-template-columns: repeat(3, var(--key));
+  gap: 16px;
+}
+
+.pin-key {
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  height: var(--key);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--on-surface);
+  font-size: 2.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pin-key:active {
+  background: var(--accent-soft);
+}
+
+.pin-key-small {
+  font-size: 1.1rem;
+}
+
+.pin-key-go {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pin-key:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pin-cancel {
+  min-height: 64px;
+  padding: 0 32px;
+  border: 0;
+  background: none;
+  color: var(--on-surface-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Over the wall: dim everything behind the pad. */
+.pin-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in oklab, var(--bg) 85%, transparent);
+}

@@ -6,6 +6,9 @@
 //	HEARTH_ADDR  address to listen on (default ":8080")
 //	HEARTH_DB    database file (default "data/hearth.db")
 //	HEARTH_GOOGLE_FAKE  for testing only: the URL of `go run ./cmd/fakegoogle`
+//
+// `hearth reset-pins` removes the parents' PINs, for a family locked out of
+// Settings, and exits.
 package main
 
 import (
@@ -17,10 +20,12 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
 
+	"github.com/ckbrewer33/hearth/internal/auth"
 	"github.com/ckbrewer33/hearth/internal/calendar"
 	"github.com/ckbrewer33/hearth/internal/chores"
 	"github.com/ckbrewer33/hearth/internal/db"
@@ -39,10 +44,39 @@ import (
 var version = "dev"
 
 func main() {
+	if len(os.Args) > 1 {
+		if err := command(os.Args[1:]); err != nil {
+			fmt.Fprintln(os.Stderr, "hearth:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(); err != nil {
 		slog.Error("hearth stopped", "err", err)
 		os.Exit(1)
 	}
+}
+
+// command runs a one-off command instead of the server.
+func command(args []string) error {
+	if len(args) != 1 || args[0] != "reset-pins" {
+		return fmt.Errorf("unknown command %q (the only one is `hearth reset-pins`)", strings.Join(args, " "))
+	}
+	dbPath := env("HEARTH_DB", "data/hearth.db")
+	if _, err := os.Stat(dbPath); err != nil {
+		return fmt.Errorf("no database at %s (set HEARTH_DB): %w", dbPath, err)
+	}
+	conn, err := db.Open(dbPath)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	n, err := auth.ResetPINs(conn)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Removed %d PIN(s) from %s. Settings are open until a parent sets a new PIN.\n", n, dbPath)
+	return nil
 }
 
 func run() error {
@@ -59,10 +93,12 @@ func run() error {
 	// (its tables stay in the database until you drop them).
 	settingsStore := settings.New(conn)
 	peopleModule := people.New(conn)
+	lock := auth.New(conn)
 	googleAccount := google.New(settingsStore, google.EndpointsFromEnv())
 	modules := []module.Module{
 		settingsStore,
 		peopleModule, // before features that refer to people
+		lock,
 		googleAccount,
 		calendar.New(conn, settingsStore, googleAccount, peopleModule),
 		chores.New(conn, peopleModule),
@@ -78,7 +114,7 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           server.New(server.Config{Version: buildVersion(), Modules: modules, Web: web.Dist()}),
+		Handler:           server.New(server.Config{Version: buildVersion(), Modules: modules, Web: web.Dist(), Lock: lock}),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

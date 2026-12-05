@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink, Navigate, useParams } from 'react-router';
+import { Link, NavLink, Navigate, useNavigate, useParams } from 'react-router';
+import { PinPad } from '../features/auth/PinPad';
+import { lock, useAuth } from '../features/auth/useAuth';
 import { CalendarSettings } from '../features/calendar/CalendarSettings';
 import { ChoresSettings } from '../features/chores/ChoresSettings';
 import { GoogleSettings } from '../features/google/GoogleSettings';
@@ -12,6 +14,8 @@ import './settings.css';
 /**
  * Settings: where the family, chores, photos and connections are managed,
  * from a phone, a laptop, or the wall itself. Each feature adds its section here.
+ *
+ * Once a parent has a PIN, the page asks for one before showing anything.
  */
 const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
   { id: 'people', label: 'Family', page: () => <PeopleSettings /> },
@@ -26,18 +30,51 @@ const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
 export function SettingsPage() {
   // useParams reads the :section part of the URL (Vue Router: route.params).
   const { section } = useParams();
+  const navigate = useNavigate();
+  // Checked every 30 seconds, so a page left open locks itself when the session ends.
+  const auth = useAuth(30_000);
   const current = SECTIONS.find((s) => s.id === section);
   if (!current) return <Navigate to={`/settings/${SECTIONS[0].id}`} replace />;
 
+  const header = (
+    <header className="page-header">
+      {/* The kiosk has no browser back button, so the way back is always on screen.
+          Leaving locks Settings again, so the next person at the wall can't wander in. */}
+      <Link to="/" className="btn" onClick={() => auth.status?.pinSet && lock()}>
+        ← Back to the wall
+      </Link>
+      <h1>Settings</h1>
+    </header>
+  );
+
+  if (!auth.status) {
+    return (
+      <div className="page">
+        {header}
+        {auth.error && <p className="form-error">{auth.error}</p>}
+      </div>
+    );
+  }
+
+  if (!auth.status.unlocked) {
+    return (
+      <div className="page">
+        {header}
+        <main className="page-body">
+          <PinPad
+            title="Settings are locked"
+            hint="Enter a parent's PIN."
+            onSubmit={auth.unlock}
+            onCancel={() => navigate('/')}
+          />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
-      <header className="page-header">
-        {/* The kiosk has no browser back button, so the way back is always on screen. */}
-        <Link to="/" className="btn">
-          ← Back to the wall
-        </Link>
-        <h1>Settings</h1>
-      </header>
+      {header}
       <nav className="page-nav">
         {SECTIONS.map((s) => (
           <NavLink key={s.id} to={`/settings/${s.id}`}>

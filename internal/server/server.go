@@ -1,5 +1,5 @@
 // Package server builds Hearth's HTTP handler: the health check, the version
-// endpoint, every module's API routes, and the React app.
+// endpoint, every module's API routes, the parents' lock, and the React app.
 package server
 
 import (
@@ -21,6 +21,34 @@ type Config struct {
 	Modules []module.Module
 	// Web is the built React app (web/dist). It may hold no index.html yet.
 	Web fs.FS
+	// Lock decides who may change things (see openToEveryone). Nil leaves
+	// everything open, which only tests do.
+	Lock Lock
+}
+
+// Lock is the parents' lock: internal/auth.
+type Lock interface {
+	// Unlocked reports whether r may make any change at all.
+	Unlocked(r *http.Request) (bool, error)
+}
+
+// Changes anyone at the wall may make, kids included, written as the
+// modules register them. Every other change (POST, PUT, PATCH, DELETE) needs
+// the parents' lock to be open. A route added to a module is locked until
+// it's listed here.
+var openToEveryone = map[string]bool{
+	"PUT /api/chores/{id}/done":      true, // tick a chore
+	"POST /api/grocery/items":        true,
+	"PATCH /api/grocery/items/{id}":  true, // tick an item
+	"DELETE /api/grocery/items/{id}": true,
+	"DELETE /api/grocery/done":       true, // clear the ticked ones
+	"POST /api/auth/unlock":          true,
+	"POST /api/auth/lock":            true,
+}
+
+// Pages that change things even though they're GETs.
+var lockedGets = map[string]bool{
+	"GET /api/google/connect": true, // starts connecting a Google account
 }
 
 func New(cfg Config) http.Handler {
@@ -50,7 +78,42 @@ func New(cfg Config) http.Handler {
 	// Hearth's own pages, curl and scripts are unaffected.
 	csrf := http.NewCrossOriginProtection()
 
-	return logRequests(csrf.Handler(mux))
+	return logRequests(csrf.Handler(guard(mux, cfg.Lock)))
+}
+
+// guard refuses changes the lock doesn't allow. It asks the mux which route
+// a request is for, so it sees exactly what the mux will run.
+func guard(mux *http.ServeMux, lock Lock) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if lock == nil {
+			mux.ServeHTTP(w, r)
+			return
+		}
+		_, pattern := mux.Handler(r)
+		needsLock := lockedGets[pattern]
+		switch r.Method {
+		case http.MethodGet, http.MethodHead, http.MethodOptions:
+		default:
+			needsLock = !openToEveryone[pattern]
+		}
+		if !needsLock {
+			mux.ServeHTTP(w, r)
+			return
+		}
+
+		unlocked, err := lock.Unlocked(r)
+		switch {
+		case err != nil:
+			httpx.InternalError(w, "lock", err)
+		case unlocked:
+			mux.ServeHTTP(w, r)
+		case r.Method == http.MethodGet:
+			// A page, not an API call: send them to Settings, which asks for the PIN.
+			http.Redirect(w, r, "/settings", http.StatusSeeOther)
+		default:
+			httpx.Error(w, http.StatusUnauthorized, "Settings are locked. A parent needs to enter their PIN.")
+		}
+	})
 }
 
 // webApp serves the built React app. Paths that aren't files get index.html,

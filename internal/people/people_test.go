@@ -50,7 +50,29 @@ func TestBadPeopleRequests(t *testing.T) {
 		{"PATCH", "/api/people/1", `{"color":"#12345"}`, 400},
 		{"PATCH", "/api/people/99", `{"name":"x"}`, 404},
 		{"DELETE", "/api/people/99", ``, 404},
+		{"POST", "/api/people", `{"name":"Sam","color":"#2fa36b","role":"boss"}`, 400},
+		{"PATCH", "/api/people/1", `{"role":""}`, 400},
 	} {
 		apitest.Expect(t, api, c.want, c.method, c.path, c.body)
+	}
+}
+
+func TestRoles(t *testing.T) {
+	conn := apitest.Open(t)
+	api := apitest.Serve(t, conn, New(conn))
+
+	kid := apitest.Decode[Person](t, apitest.Expect(t, api, http.StatusCreated, "POST", "/api/people", `{"name":"Avery","color":"#2fa36b"}`))
+	mom := apitest.Decode[Person](t, apitest.Expect(t, api, http.StatusCreated, "POST", "/api/people", `{"name":"Mom","color":"#d9467a","role":"parent"}`))
+	if kid.Role != "kid" || mom.Role != "parent" {
+		t.Fatalf("roles %q %q", kid.Role, mom.Role)
+	}
+	// Changing the name leaves the role alone.
+	if p := apitest.Decode[Person](t, apitest.Expect(t, api, 200, "PATCH", "/api/people/2", `{"name":"Mum"}`)); p.Role != "parent" {
+		t.Fatalf("after rename %+v", p)
+	}
+	apitest.Expect(t, api, 200, "PATCH", "/api/people/1", `{"role":"parent"}`)
+	list := apitest.Decode[[]Person](t, apitest.Expect(t, api, 200, "GET", "/api/people", ""))
+	if list[0].Role != "parent" || list[1].Role != "parent" {
+		t.Fatalf("list %+v", list)
 	}
 }

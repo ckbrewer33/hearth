@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Icon } from '../components/Icon';
 import { Clock } from './Clock';
+import { PinDialog } from '../features/auth/PinPad';
+import { fetchAuthStatus, unlock } from '../features/auth/useAuth';
 import { CalendarWidget } from '../features/calendar/CalendarWidget';
 import { useCalendar } from '../features/calendar/useCalendar';
 import { ChoresWidget } from '../features/chores/ChoresWidget';
@@ -29,6 +31,7 @@ export function Wall() {
   const photos = usePhotos(5 * 60_000);
   const calendar = useCalendar();
   const { people } = usePeople(5 * 60_000);
+  const settings = useSettingsButton();
 
   return (
     <div className="wall-viewport">
@@ -44,9 +47,9 @@ export function Wall() {
           <Clock />
           <div className="wall-header-right">
             <WeatherWidget forecast={weather.data} error={weather.error} />
-            <Link to="/settings" className="wall-settings" aria-label="Settings">
+            <button type="button" className="wall-settings" aria-label="Settings" onClick={settings.open}>
               <Icon name="settings" size={48} />
-            </Link>
+            </button>
           </div>
         </header>
         <main className="wall-grid">
@@ -64,8 +67,42 @@ export function Wall() {
           </div>
         </main>
       </div>
+      {/* Outside the scaled stage, so the keypad is the same size as in Settings. */}
+      {settings.asking && (
+        <PinDialog
+          title="Settings are for parents"
+          hint="Enter your PIN."
+          onSubmit={settings.tryPin}
+          onCancel={settings.cancel}
+        />
+      )}
     </div>
   );
+}
+
+/**
+ * The gear: goes straight to Settings if they're open (no parent PIN yet, or
+ * a parent unlocked them a moment ago), and otherwise asks for a PIN first.
+ */
+function useSettingsButton() {
+  // useNavigate is Vue Router's router.push.
+  const navigate = useNavigate();
+  const [asking, setAsking] = useState(false);
+
+  return {
+    asking,
+    open: async () => {
+      const status = await fetchAuthStatus().catch(() => null);
+      if (status?.unlocked) navigate('/settings');
+      else setAsking(true);
+    },
+    tryPin: async (pin: string) => {
+      const message = await unlock(pin);
+      if (!message) navigate('/settings');
+      return message;
+    },
+    cancel: () => setAsking(false),
+  };
 }
 
 /** How much to shrink (or grow) the stage so it fits the window. */

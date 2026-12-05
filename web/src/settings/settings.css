@@ -92,6 +92,15 @@
   font-weight: 600;
 }
 
+/* something to act on, e.g. "anyone can change settings" */
+.notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--on-surface);
+}
+
 /* ---- form controls ---- */
 
 .field {
@@ -407,4 +416,16 @@ details.panel:not([open]) {
 .turn-order .btn {
   min-height: 36px;
   padding: 0 12px;
+}
+
+.person-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* the locked page has no tabs between the header and the keypad */
+.page-header + .page-body {
+  margin-top: 24px;
 }

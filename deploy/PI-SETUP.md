@@ -54,6 +54,27 @@ To stop typing `PI=...` every time, put `export PI=you@hearth.local` in your she
 To show Google Calendars on the wall, follow
 [GOOGLE-SETUP.md](GOOGLE-SETUP.md).
 
+## 5. Lock Settings with a PIN
+
+In Settings → Family, mark the parents, then give each parent a PIN. From then
+on the wall's gear asks for a PIN, and kids can only tick chores and edit the
+grocery list. Settings lock again when you tap "Back to the wall", or after
+10 minutes without a change.
+
+**Forgot every PIN?** Remove them all from the Pi; Settings are then open
+until a parent sets a new one:
+
+```sh
+ssh hearth.local
+sudo systemctl stop hearth
+sudo HEARTH_DB=/var/lib/hearth/hearth.db /opt/hearth/hearth reset-pins
+sudo systemctl start hearth
+```
+
+Stop the service first: it runs as its own user, and with it stopped the
+database is left with no files owned by root. (This hasn't yet been tried on
+the Pi itself.)
+
 ## Day to day
 
 | What | Command |

@@ -1,7 +1,10 @@
 import { send, useApi } from '../../lib/useApi';
 
 /** Matches Person in internal/people/people.go. */
-export type Person = { id: number; name: string; color: string };
+export type Person = { id: number; name: string; color: string; role: Role };
+
+/** Parents can unlock Settings with a PIN; kids use the wall. */
+export type Role = 'parent' | 'kid';
 
 /** Colours offered when adding someone: distinct from each other, and readable under white initials. */
 export const PERSON_COLORS = [
@@ -15,8 +18,8 @@ export function usePeople(refreshMs: number | null = null) {
   return {
     people,
     error,
-    add: (name: string, color: string) => run('/api/people', send('POST', { name, color })),
-    update: (id: number, change: Partial<Pick<Person, 'name' | 'color'>>) =>
+    add: (name: string, color: string, role: Role) => run('/api/people', send('POST', { name, color, role })),
+    update: (id: number, change: Partial<Pick<Person, 'name' | 'color' | 'role'>>) =>
       run(`/api/people/${id}`, send('PATCH', change)),
     remove: (id: number) => run(`/api/people/${id}`, send('DELETE')),
   };

@@ -5,21 +5,28 @@ import type { Person } from '../people/usePeople';
 /** Matches Chore in internal/chores/chores.go. */
 export type Chore = {
   id: number;
-  personId: number;
   title: string;
+  /** Who it belongs to. For 'turns', in turn order. */
+  people: number[];
+  /** 'each': everyone listed does it. 'turns': one of them each day it's due. */
+  share: 'each' | 'turns';
   repeat: 'daily' | 'weekly' | 'once';
   /** 'weekly': bit 0 = Sunday ... bit 6 = Saturday. */
   weekdays: number;
   /** 'once': YYYY-MM-DD. */
   onDate: string | null;
+  /** 'turns': whose turn it is today (or the next day it's due), and after that. */
+  turnNow?: number;
+  turnNext?: number;
 };
 
-export type NewChore = Omit<Chore, 'id'>;
+export type ChoreFields = Pick<Chore, 'title' | 'people' | 'share' | 'repeat' | 'weekdays' | 'onDate'>;
 
 /** One person's chores for a day (PersonDay in chores.go). */
 export type PersonDay = {
   person: Person;
-  chores: { id: number; title: string; done: boolean }[];
+  /** turns: it's this person's turn at a chore they share. */
+  chores: { id: number; title: string; done: boolean; turns?: boolean }[];
 };
 
 /** Today's chores for the wall, re-read every 30 seconds. */
@@ -30,7 +37,8 @@ export function useChoresToday() {
   return {
     days: data,
     error,
-    setDone: (id: number, done: boolean) => run(`/api/chores/${id}/done`, send('PUT', { date: today, done })),
+    setDone: (choreId: number, personId: number, done: boolean) =>
+      run(`/api/chores/${choreId}/done`, send('PUT', { date: today, personId, done })),
   };
 }
 
@@ -40,7 +48,8 @@ export function useChoreList() {
   return {
     chores: data,
     error,
-    add: (chore: NewChore) => run('/api/chores', send('POST', chore)),
+    add: (chore: ChoreFields) => run('/api/chores', send('POST', chore)),
+    update: (id: number, chore: ChoreFields) => run(`/api/chores/${id}`, send('PUT', chore)),
     remove: (id: number) => run(`/api/chores/${id}`, send('DELETE')),
   };
 }

@@ -63,7 +63,7 @@
  */
 .wall-grid {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-columns: 1.15fr 1.35fr 1fr; /* chores widest: three kids' lists */
   /* Groceries on top with the bigger share, so more of the list shows; the photo below. */
   grid-template-rows: minmax(0, 1.25fr) minmax(0, 0.75fr);
   grid-template-areas:

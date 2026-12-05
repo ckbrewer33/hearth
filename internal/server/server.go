@@ -109,7 +109,7 @@ func guard(mux *http.ServeMux, lock Lock) http.Handler {
 			mux.ServeHTTP(w, r)
 		case r.Method == http.MethodGet:
 			// A page, not an API call: send them to Settings, which asks for the PIN.
-			http.Redirect(w, r, "/settings", http.StatusSeeOther)
+			http.Redirect(w, r, "/settings/google", http.StatusSeeOther)
 		default:
 			httpx.Error(w, http.StatusUnauthorized, "Settings are locked. A parent needs to enter their PIN.")
 		}

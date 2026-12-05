@@ -40,7 +40,7 @@ export function SettingsPage() {
     <header className="page-header">
       {/* The kiosk has no browser back button, so the way back is always on screen.
           Leaving locks Settings again, so the next person at the wall can't wander in. */}
-      <Link to="/" className="btn" onClick={() => auth.status?.pinSet && lock()}>
+      <Link to="/" className="btn" onClick={lock}>
         ← Back to the wall
       </Link>
       <h1>Settings</h1>

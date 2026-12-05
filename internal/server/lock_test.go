@@ -108,7 +108,7 @@ func TestTheLock(t *testing.T) {
 	}
 	// ...and so does starting to connect Google, which is a page: it goes to
 	// Settings to ask for the PIN.
-	if rec := must(303, "GET", "/api/google/connect", "", ""); rec.Header().Get("Location") != "/settings" {
+	if rec := must(303, "GET", "/api/google/connect", "", ""); rec.Header().Get("Location") != "/settings/google" {
 		t.Fatalf("connect redirects to %q", rec.Header().Get("Location"))
 	}
 	if people := apitest.Decode[[]people.Person](t, must(200, "GET", "/api/people", "", "")); len(people) != 2 {

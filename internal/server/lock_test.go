@@ -88,7 +88,6 @@ func TestTheLock(t *testing.T) {
 		{"POST", "/api/chores", `{"title":"Trash","people":[2],"repeat":"daily"}`},
 		{"PUT", "/api/chores/1", `{"title":"Nothing","people":[2],"repeat":"daily"}`},
 		{"DELETE", "/api/chores/1", ``},
-		{"POST", "/api/photos", ``},
 		{"PATCH", "/api/photos/1", `{"caption":"x"}`},
 		{"DELETE", "/api/photos/1", ``},
 		{"PUT", "/api/weather/location", `{}`},
@@ -121,6 +120,7 @@ func TestTheLock(t *testing.T) {
 	must(200, "PATCH", "/api/grocery/items/1", `{"done":true}`, "")
 	must(200, "DELETE", "/api/grocery/done", "", "")
 	must(204, "DELETE", "/api/grocery/items/2", "", "")
+	must(400, "POST", "/api/photos", "", "") // past the lock: refused only for not being an upload
 	for _, path := range []string{"/", "/settings/people", "/api/people", "/api/chores", "/api/chores/day", "/api/grocery/items", "/api/auth/status", "/api/google/status"} {
 		must(200, "GET", path, "", "")
 	}

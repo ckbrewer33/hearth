@@ -34,7 +34,15 @@ export type CalendarData = CalendarStatus & { days: CalendarDay[] };
 /** The next few days for the wall. The server syncs with Google every 5 minutes; this re-reads every minute. */
 export function useCalendar(days = 5) {
   const today = useToday(); // a new date at midnight makes a new path, so it reloads
-  const { data, error } = useApi<CalendarData>(`/api/calendar/events?from=${today}&days=${days}`, 60_000);
+  return useCalendarRange(today, days, 60_000);
+}
+
+/**
+ * Any run of days (up to 42), for the Calendar page. Dates far from today are
+ * fetched from Google by the server, so this re-reads less often.
+ */
+export function useCalendarRange(from: string, days: number, refreshMs = 5 * 60_000) {
+  const { data, error } = useApi<CalendarData>(`/api/calendar/events?from=${from}&days=${days}`, refreshMs);
   return { calendar: data, error };
 }
 

@@ -3,9 +3,11 @@
 A family dashboard for a kitchen wall touchscreen. It runs on a Raspberry Pi 5
 and can be opened from any browser on the home network.
 
-The wall shows the clock, weather, the family's Google Calendars, today's
-chores, a rotating family photo and the grocery list. Everything is set up in Settings (the gear), from
-the wall or a phone.
+The wall's home page shows the clock, weather, the family's Google Calendars, today's
+chores, a rotating family photo and the grocery list. A menu down the left opens
+each one full screen: the calendar by day, week or month; a column of chores per
+kid; photos big or as a collage (anyone can add more there); and the grocery list.
+Everything is set up in Settings (the gear), from the wall or a phone.
 
 - **Server:** Go (standard library `net/http`), one binary
 - **Database:** SQLite through `modernc.org/sqlite` (pure Go, no cgo)
@@ -42,7 +44,7 @@ internal/settings/         small JSON settings, keyed "<feature>.<name>"
 internal/google/           the Google account connection (OAuth), used by the calendar
 internal/<feature>/        one folder per feature: people, calendar, chores,
                            grocery, weather, photos
-web/src/wall/              the wall page: the 2560×1440 stage, clock, card grid
+web/src/wall/              the wall's frame (2560×1440 stage, left menu) and its home page (clock, card grid)
 web/src/settings/          the Settings page and its shared form styles
 web/src/features/<name>/   a feature's widget, settings section and data hooks
 web/src/theme/             themes as data, applied as CSS variables
@@ -63,7 +65,9 @@ Use `grocery` as the template:
    - a `use<Name>.ts` hook for the data and API calls,
    - a `<Name>Widget.tsx` component for the wall, taking its data as props,
    - a `<Name>Settings.tsx` section, added to `SECTIONS` in `web/src/settings/SettingsPage.tsx`.
-4. **Show it:** place the widget in `web/src/wall/Wall.tsx`.
+4. **Show it:** place the widget on the home page, `web/src/wall/Home.tsx`. For a
+   full-screen page too, add `<Name>Page.tsx` to the feature folder, a route in
+   `web/src/App.tsx`, and a menu entry in `PAGES` in `web/src/wall/Wall.tsx`.
 5. **Who may change it:** every change (POST, PUT, PATCH, DELETE) needs a
    parent's PIN once one is set. If kids should be able to do something from
    the wall, add its route to `openToEveryone` in `internal/server/server.go`.

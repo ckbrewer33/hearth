@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from './api';
 import { useInterval } from './useInterval';
 
@@ -13,15 +13,22 @@ import { useInterval } from './useInterval';
 export function useApi<T>(path: string, refreshMs: number | null = null) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The path asked for most recently. A slow answer for an older path (paging
+  // quickly through months, say) is dropped rather than shown over the new one.
+  // useRef is a value that survives re-renders without causing one.
+  const latest = useRef(path);
+  latest.current = path;
 
   // useCallback keeps the same function between renders (until `path`
   // changes), so it's safe to list as an effect dependency below.
   const reload = useCallback(async () => {
     try {
-      setData(await api<T>(path));
+      const result = await api<T>(path);
+      if (latest.current !== path) return;
+      setData(result);
       setError(null);
     } catch (err) {
-      setError(errorMessage(err));
+      if (latest.current === path) setError(errorMessage(err));
     }
   }, [path]);
 

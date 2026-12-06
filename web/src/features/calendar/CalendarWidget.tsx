@@ -65,25 +65,25 @@ export function CalendarWidget({ calendar, people, error }: Props) {
 }
 
 /** The current time, updated every minute. */
-function useNow() {
+export function useNow() {
   const [now, setNow] = useState(() => Date.now());
   useInterval(() => setNow(Date.now()), 60_000);
   return now;
 }
 
-function isOver(event: CalendarEvent, now: number) {
+export function isOver(event: CalendarEvent, now: number) {
   if (event.allDay) return false; // all-day events last until the day ends
   return new Date(event.end).getTime() <= now;
 }
 
-function timeLabel(event: CalendarEvent) {
+export function timeLabel(event: CalendarEvent) {
   if (event.allDay || (event.fromEarlier && event.continues)) return 'All day';
   if (event.fromEarlier) return `Until ${clock(event.end)}`;
   return clock(event.start);
 }
 
 /** "3:30 PM" or "15:30", as this device's language prefers. */
-function clock(dateTime: string) {
+export function clock(dateTime: string) {
   return new Date(dateTime).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 

@@ -7,6 +7,26 @@ const PATHS = {
   close: <path d="M6 6l12 12M18 6L6 18" />,
   backspace: <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM12 9l6 6M18 9l-6 6" />,
   lock: <path d="M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  chevronLeft: <path d="M15 5l-7 7 7 7" />,
+  chevronRight: <path d="M9 5l7 7-7 7" />,
+  home: <path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5" />,
+  calendar: <path d="M4 6h16v15H4zM4 10h16M8 3v4M16 3v4" />,
+  chores: <path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6.5h9M11 12.5h9M11 18.5h9" />,
+  photo: (
+    <>
+      <path d="M3 5h18v14H3z" />
+      <path d="M3 16l5-5 4 4 3-3 6 6" />
+      <circle cx="16" cy="9" r="1.5" />
+    </>
+  ),
+  cart: (
+    <>
+      <path d="M2 3h3l2.5 12h11L21 7H6" />
+      <circle cx="9" cy="19.5" r="1.5" />
+      <circle cx="17" cy="19.5" r="1.5" />
+    </>
+  ),
   turns: <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />,
   settings: (
     <>

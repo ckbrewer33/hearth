@@ -41,3 +41,107 @@
   color: #fff;
   font-size: var(--text-small);
 }
+
+/* ---- the full Photos page ---- */
+
+.photos-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 28px;
+  min-height: 0;
+}
+
+.photos-page-header {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.photos-page-status {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  color: var(--on-bg-muted);
+  font-size: var(--text-small);
+}
+
+.photos-page-error {
+  color: var(--danger);
+}
+
+.photos-page-empty {
+  margin: 0;
+  color: var(--on-bg-muted);
+}
+
+.photos-add {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 0 36px 0 28px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* The big view shows the whole photo, not a crop. */
+.photos-big {
+  background: var(--surface);
+}
+
+.photos-whole {
+  object-fit: contain;
+}
+
+.photos-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin-top: -60px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  color: #fff;
+}
+
+.photos-prev { left: 28px; }
+.photos-next { right: 28px; }
+
+/* The collage: tiles in rows, cropped to fill; the page scrolls inside here. */
+.photos-collage {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  grid-auto-rows: 320px;
+  grid-auto-flow: dense;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Every fifth photo is big, so it reads as a collage rather than a contact sheet. */
+.photos-collage li:nth-child(5n + 1) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.photos-collage button {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.photos-collage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}

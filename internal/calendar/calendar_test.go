@@ -20,6 +20,8 @@ type fixture struct {
 	cal   *Calendar
 	fake  *fakegoogle.Server
 	store *settings.Store
+	// net is the fake's HTTP server: close it to make Google unreachable.
+	net *httptest.Server
 }
 
 func setup(t *testing.T) fixture {
@@ -34,7 +36,7 @@ func setup(t *testing.T) fixture {
 	g := google.New(store, google.FakeAt(fakeServer.URL))
 	p := people.New(conn)
 	cal := New(conn, store, g, p)
-	return fixture{apitest.Serve(t, conn, store, p, g, cal), cal, fake, store}
+	return fixture{apitest.Serve(t, conn, store, p, g, cal), cal, fake, store, fakeServer}
 }
 
 // day is local midnight n days from today.
@@ -191,10 +193,55 @@ func TestEventsDeletedInGoogleDisappear(t *testing.T) {
 func TestBadRequests(t *testing.T) {
 	f := setup(t)
 	apitest.Expect(t, f.api, 400, "GET", "/api/calendar/events?from=tomorrow", "")
-	apitest.Expect(t, f.api, 400, "GET", "/api/calendar/events?days=40", "")
+	apitest.Expect(t, f.api, 400, "GET", "/api/calendar/events?days=43", "")
+	apitest.Expect(t, f.api, 200, "GET", "/api/calendar/events?days=42", "") // a six-week month grid
 	apitest.Expect(t, f.api, 400, "PUT", "/api/calendar/sources", `[{"id":"c","name":"C","color":"red"}]`)
 	apitest.Expect(t, f.api, 400, "PUT", "/api/calendar/sources", `[{"id":"c","name":"C","color":"#aabbcc","personId":99}]`)
 	apitest.Expect(t, f.api, 400, "PUT", "/api/calendar/sources", `[{"id":"c","name":"C","color":"#aabbcc"},{"id":"c","name":"D","color":"#aabbcc"}]`)
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+
+// Dates outside the saved window (another month on the Calendar page) come
+// straight from Google. If Google can't be reached, the saved copy shows and
+// the page says why.
+func TestFarDatesComeFromGoogle(t *testing.T) {
+	f := setup(t)
+	f.fake.AddCalendar(fakegoogle.Calendar{ID: "c", Summary: "C", Color: "#16a765"})
+	f.fake.AddEvent("c", fakegoogle.Event{ID: "past", Summary: "Past", Start: at(-3, 10), End: at(-3, 11)}) // earlier this week
+	f.fake.AddEvent("c", fakegoogle.Event{ID: "near", Summary: "Near", Start: at(45, 10), End: at(45, 11)})
+	f.fake.AddEvent("c", fakegoogle.Event{ID: "far", Summary: "Far", Start: at(100, 10), End: at(100, 11)})
+	if err := f.fake.Connect(f.store); err != nil {
+		t.Fatal(err)
+	}
+	apitest.Expect(t, f.api, 200, "PUT", "/api/calendar/sources", `[{"id":"c","name":"C","color":"#16a765"}]`) // syncs
+	// Added after the sync, so only asking Google again would find it.
+	f.fake.AddEvent("c", fakegoogle.Event{ID: "new", Summary: "New", Start: at(46, 10), End: at(46, 11)})
+
+	res := eventsFrom(t, f.api, 98, 7)
+	if titles(res.Days[2]) != "Far" || res.Problem != "" {
+		t.Fatalf("far month: %q %+v", titles(res.Days[2]), res.Status)
+	}
+	if res = eventsFrom(t, f.api, 45, 2); titles(res.Days[0]) != "Near" || titles(res.Days[1]) != "" {
+		t.Fatalf("inside the window comes from the saved copy: %q / %q", titles(res.Days[0]), titles(res.Days[1]))
+	}
+
+	f.net.Close()
+	res = eventsFrom(t, f.api, 98, 7)
+	if len(res.Days) != 7 || titles(res.Days[2]) != "" || !strings.Contains(res.Problem, "Couldn't load") {
+		t.Fatalf("Google unreachable: %q %+v", titles(res.Days[2]), res.Status)
+	}
+	if res = eventsFrom(t, f.api, -3, 1); titles(res.Days[0]) != "Past" || res.Problem != "" {
+		t.Fatalf("a few days ago, from the saved copy: %q %+v", titles(res.Days[0]), res.Status)
+	}
+	if res = eventsFrom(t, f.api, 45, 1); titles(res.Days[0]) != "Near" || res.Problem != "" {
+		t.Fatalf("saved copy while Google is unreachable: %q %+v", titles(res.Days[0]), res.Status)
+	}
+}
+
+// eventsFrom asks for days days starting n days from today.
+func eventsFrom(t *testing.T, api http.Handler, n, days int) eventsResponse {
+	t.Helper()
+	path := "/api/calendar/events?from=" + day(n).Format(dateLayout) + "&days=" + strconv.Itoa(days)
+	return apitest.Decode[eventsResponse](t, apitest.Expect(t, api, 200, "GET", path, ""))
+}

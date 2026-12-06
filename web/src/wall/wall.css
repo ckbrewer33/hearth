@@ -27,9 +27,69 @@
   top: 50%;
   left: 50%;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 28px;
+  padding: 44px 64px 64px 16px;
+}
+
+/* The menu down the left: one big touch target per page, Settings at the bottom. */
+.wall-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wall-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 100px; /* above --tap, so it's still an easy target */
+  border-radius: var(--radius-sm);
+  color: var(--on-bg-muted);
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.wall-nav-item.active {
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.wall-nav-settings {
+  margin-top: auto;
+}
+
+.wall-nav-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 16px;
+  color: var(--on-bg-muted);
+  font-size: 18px;
+}
+
+.wall-nav-time {
+  color: var(--on-bg);
+  font-size: 22px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Where each page goes. Pages fill it and never scroll; long lists scroll inside their card. */
+.wall-page {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wall-home {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--gap);
-  padding: 44px 64px 64px;
+  min-height: 0;
 }
 
 .wall-header {
@@ -82,23 +142,3 @@
 .wall-chores { grid-area: chores; }
 .wall-photos { grid-area: photos; }
 .wall-grocery { grid-area: grocery; }
-
-.wall-header-right {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-}
-
-/* The way into Settings: quiet, but a full-size touch target. */
-.wall-settings {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--on-bg-muted);
-  cursor: pointer;
-}

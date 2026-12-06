@@ -95,3 +95,11 @@
   background: var(--surface-raised);
   color: var(--on-surface-muted);
 }
+
+/* Full page: a readable column rather than rows 2,000px wide. */
+.grocery-page {
+  display: grid;
+  justify-self: center;
+  width: 1400px;
+  min-height: 0;
+}

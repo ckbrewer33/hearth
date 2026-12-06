@@ -125,3 +125,25 @@ svg.icon {
   font-weight: 700;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
+
+/* A row of buttons where one is chosen (day / week / month), for wall pages. */
+.segmented {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.segmented button {
+  min-height: var(--tap);
+  padding: 0 32px;
+  border-radius: calc(var(--radius-sm) - 6px);
+  color: var(--on-surface-muted);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}

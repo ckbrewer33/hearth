@@ -87,3 +87,211 @@
 .calendar-stale {
   color: var(--danger);
 }
+
+/* ---- the full Calendar page ---- */
+
+.calendar-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 28px;
+  min-height: 0;
+}
+
+.calendar-page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.calendar-page-header h1 {
+  flex: 1;
+  margin: 0 0 0 16px;
+  font-size: 56px;
+}
+
+.calendar-page-step,
+.calendar-page-today {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.calendar-page-today {
+  padding: 0 32px;
+}
+
+.calendar-page-today:disabled {
+  opacity: 0.4;
+}
+
+.calendar-page-problem {
+  color: var(--danger);
+  font-size: var(--text-small);
+}
+
+.calendar-page-empty {
+  margin: 0;
+  color: var(--on-bg-muted);
+}
+
+/* Day: one big agenda; a long day scrolls inside the card. */
+.calendar-dayview ul {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.calendar-dayview .calendar-event {
+  min-height: 96px;
+}
+
+.calendar-location {
+  display: block;
+  overflow: hidden;
+  color: var(--on-surface-muted);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+}
+
+/* Week: seven columns, each day's events stacked; a busy day scrolls inside its column. */
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 20px;
+  min-height: 0;
+}
+
+.card.calendar-weekday {
+  gap: 16px;
+  padding: 24px 20px;
+}
+
+.calendar-weekday.is-today {
+  outline: 4px solid var(--accent);
+}
+
+.calendar-weekday h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-size: 48px;
+}
+
+.calendar-weekday h2 span {
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calendar-weekday ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* The border colour is the calendar's or person's, set inline. */
+.calendar-chip {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-left: 8px solid;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.calendar-chip.is-over {
+  opacity: 0.45;
+}
+
+.calendar-chip-time,
+.calendar-chip-who {
+  color: var(--on-surface-muted);
+  font-size: 22px;
+}
+
+.calendar-chip-title {
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+/* Month: a weekday row, then a square per day (five or six weeks). */
+.card.calendar-month { /* .card is flex; this must win whatever order the CSS loads in */
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+  padding: 24px;
+}
+
+.calendar-month-weekday {
+  padding: 0 12px 8px;
+  color: var(--accent-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calendar-square {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 0;
+  padding: 8px 12px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  text-align: left;
+}
+
+.calendar-square.is-other {
+  opacity: 0.45;
+}
+
+.calendar-square.is-today .calendar-square-date {
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.calendar-square-date {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-weight: 700;
+}
+
+.calendar-square-event {
+  display: flex;
+  gap: 8px;
+  font-size: 22px;
+}
+
+.calendar-square-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.calendar-square-event .calendar-bar {
+  margin: 4px 0;
+}
+
+.calendar-square-more {
+  color: var(--on-surface-muted);
+  font-size: 20px;
+}

@@ -1,19 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { Icon } from '../components/Icon';
-import { Clock } from './Clock';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Icon, type IconName } from '../components/Icon';
 import { PinDialog } from '../features/auth/PinPad';
 import { fetchAuthStatus, unlock } from '../features/auth/useAuth';
-import { CalendarWidget } from '../features/calendar/CalendarWidget';
-import { useCalendar } from '../features/calendar/useCalendar';
-import { ChoresWidget } from '../features/chores/ChoresWidget';
-import { useChoresToday } from '../features/chores/useChores';
-import { usePeople } from '../features/people/usePeople';
-import { GroceryCard } from '../features/grocery/GroceryCard';
-import { PhotosWidget } from '../features/photos/PhotosWidget';
-import { usePhotos } from '../features/photos/usePhotos';
-import { WeatherWidget } from '../features/weather/WeatherWidget';
-import { useWeather } from '../features/weather/useWeather';
+import { useInterval } from '../lib/useInterval';
 import './wall.css';
 
 /**
@@ -24,14 +14,24 @@ import './wall.css';
 export const WALL_WIDTH = 2560;
 export const WALL_HEIGHT = 1440;
 
+/** The wall's pages, in menu order. Each is a route under the wall (App.tsx). */
+const PAGES: { path: string; label: string; icon: IconName }[] = [
+  { path: '/', label: 'Home', icon: 'home' },
+  { path: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { path: '/chores', label: 'Chores', icon: 'chores' },
+  { path: '/photos', label: 'Photos', icon: 'photo' },
+  { path: '/grocery', label: 'Grocery', icon: 'cart' },
+];
+
+/**
+ * The frame every wall page shares: the scaled stage and the menu down the
+ * left. The page itself appears where <Outlet /> is (Vue: a layout with its
+ * own <router-view>).
+ */
 export function Wall() {
   const scale = useFitScale();
-  const weather = useWeather();
-  const chores = useChoresToday();
-  const photos = usePhotos(5 * 60_000);
-  const calendar = useCalendar();
-  const { people } = usePeople(5 * 60_000);
   const settings = useSettingsButton();
+  const home = useLocation().pathname === '/';
 
   return (
     <div className="wall-viewport">
@@ -43,29 +43,24 @@ export function Wall() {
           transform: `translate(-50%, -50%) scale(${scale})`,
         }}
       >
-        <header className="wall-header">
-          <Clock />
-          <div className="wall-header-right">
-            <WeatherWidget forecast={weather.data} error={weather.error} />
-            <button type="button" className="wall-settings" aria-label="Settings" onClick={settings.open}>
-              <Icon name="settings" size={48} />
-            </button>
-          </div>
-        </header>
-        <main className="wall-grid">
-          <div className="wall-calendar">
-            <CalendarWidget calendar={calendar.calendar} people={people} error={calendar.error} />
-          </div>
-          <div className="wall-chores">
-            <ChoresWidget days={chores.days} error={chores.error} onToggle={chores.setDone} />
-          </div>
-          <div className="wall-grocery">
-            <GroceryCard />
-          </div>
-          <div className="wall-photos">
-            <PhotosWidget photos={photos.photos} />
-          </div>
-        </main>
+        <nav className="wall-nav">
+          {/* Home has the big clock; every other page gets a small one here. */}
+          {!home && <SmallClock />}
+          {PAGES.map((page) => (
+            // NavLink is a link that knows when its page is showing (Vue: <router-link> with its active class).
+            <NavLink key={page.path} to={page.path} end className="wall-nav-item">
+              <Icon name={page.icon} size={36} />
+              <span>{page.label}</span>
+            </NavLink>
+          ))}
+          <button type="button" className="wall-nav-item wall-nav-settings" onClick={settings.open}>
+            <Icon name="settings" size={36} />
+            <span>Settings</span>
+          </button>
+        </nav>
+        <div className="wall-page">
+          <Outlet />
+        </div>
       </div>
       {/* Outside the scaled stage, so the keypad is the same size as in Settings. */}
       {settings.asking && (
@@ -76,6 +71,19 @@ export function Wall() {
           onCancel={settings.cancel}
         />
       )}
+    </div>
+  );
+}
+
+function SmallClock() {
+  const [now, setNow] = useState(() => new Date());
+  useInterval(() => setNow(new Date()), 1000);
+  return (
+    <div className="wall-nav-clock">
+      <span className="wall-nav-time">{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+      <span>
+        {now.toLocaleDateString([], { weekday: 'short' })} {now.getDate()}
+      </span>
     </div>
   );
 }

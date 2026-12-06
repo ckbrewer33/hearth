@@ -2,12 +2,14 @@
 //
 // In Settings the family picks which of the connected account's calendars to
 // show, and can give each one to a person, so it wears their colour. Every
-// five minutes Hearth copies those calendars' events, from yesterday to two
-// weeks ahead, into its database; the wall reads only that copy.
+// five minutes Hearth copies those calendars' events, from six weeks back to
+// seven weeks ahead, into its database, and the wall reads that copy. Dates
+// further away (paging the Calendar page to another month) are asked of Google
+// as they're needed, and not saved.
 //
 // API:
 //
-//	GET  /api/calendar/events?from=YYYY-MM-DD&days=5  events grouped by day (every day, even empty ones)
+//	GET  /api/calendar/events?from=YYYY-MM-DD&days=5  events grouped by day (every day, even empty ones); days is 1 to 42
 //	GET  /api/calendar/calendars                      the Google account's calendars, marked with which are shown
 //	PUT  /api/calendar/sources                        [{"id", "name", "color", "personId"}] the calendars to show; syncs at once
 //	POST /api/calendar/sync                           sync now
@@ -46,9 +48,13 @@ const (
 	syncEvery  = 5 * time.Minute
 	dateLayout = "2006-01-02"
 
-	// The window kept in the database, in days from today.
-	keepFrom  = -1
-	keepUntil = 15
+	// The window kept in the database, in days from today: wide enough for
+	// this month's grid (up to six weeks) and next week, so the usual views
+	// keep working when Google can't be reached.
+	keepFrom  = -42
+	keepUntil = 49
+	// The most days one request may ask for: a six-week month grid.
+	maxDays = 42
 )
 
 var hexColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
@@ -226,7 +232,7 @@ func (c *Calendar) fetch(ctx context.Context, calendarID string, from, until tim
 		"maxResults":   {"250"},
 	}
 	var out []storedEvent
-	for page := 0; page < 20; page++ { // 5,000 events in two weeks is plenty
+	for page := 0; page < 20; page++ { // 5,000 events is plenty for a few months
 		var res struct {
 			Items         []googleEvent `json:"items"`
 			NextPageToken string        `json:"nextPageToken"`
@@ -355,14 +361,14 @@ func (c *Calendar) handleEvents(w http.ResponseWriter, r *http.Request) {
 	days := 5
 	if s := r.URL.Query().Get("days"); s != "" {
 		n, err := strconv.Atoi(s)
-		if err != nil || n < 1 || n > 31 {
-			httpx.Error(w, http.StatusBadRequest, "days must be 1 to 31")
+		if err != nil || n < 1 || n > maxDays {
+			httpx.Error(w, http.StatusBadRequest, "days must be 1 to "+strconv.Itoa(maxDays))
 			return
 		}
 		days = n
 	}
 
-	res, err := c.events(from, days)
+	res, err := c.events(r.Context(), from, days)
 	if err != nil {
 		httpx.InternalError(w, "calendar events", err)
 		return
@@ -370,7 +376,7 @@ func (c *Calendar) handleEvents(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, res)
 }
 
-func (c *Calendar) events(from time.Time, days int) (eventsResponse, error) {
+func (c *Calendar) events(ctx context.Context, from time.Time, days int) (eventsResponse, error) {
 	sources, err := c.sources()
 	if err != nil {
 		return eventsResponse{}, err
@@ -391,12 +397,13 @@ func (c *Calendar) events(from time.Time, days int) (eventsResponse, error) {
 		bySource[s.ID] = s
 	}
 
-	stored, err := c.storedEvents()
+	stored, problem, err := c.eventsBetween(ctx, sources, from, from.AddDate(0, 0, days))
 	if err != nil {
 		return eventsResponse{}, err
 	}
 
 	res := eventsResponse{Status: c.status(sources), Days: make([]Day, days)}
+	res.Problem = cmp.Or(problem, res.Problem)
 	for i := range days {
 		dayStart := from.AddDate(0, 0, i)
 		dayEnd := dayStart.AddDate(0, 0, 1)
@@ -449,6 +456,35 @@ func later(a, b time.Time) time.Time {
 		return a
 	}
 	return b
+}
+
+// eventsBetween returns the events for [from, until): the saved copy when the
+// dates are inside the window it keeps, and otherwise straight from Google.
+// If Google can't be reached, it falls back to the saved copy (which may have
+// some of those days) and says so in problem.
+func (c *Calendar) eventsBetween(ctx context.Context, sources []Source, from, until time.Time) (_ []storedEvent, problem string, _ error) {
+	today := midnight(time.Now())
+	inWindow := !from.Before(today.AddDate(0, 0, keepFrom)) && !until.After(today.AddDate(0, 0, keepUntil))
+	if inWindow || !c.google.Connected() {
+		stored, err := c.storedEvents()
+		return stored, "", err
+	}
+
+	// No rows or transaction are open here: the database has a single connection.
+	var live []storedEvent
+	for _, s := range sources {
+		events, err := c.fetch(ctx, s.ID, from, until)
+		if err != nil {
+			if ctx.Err() != nil {
+				return nil, "", ctx.Err()
+			}
+			slog.Warn("calendar fetch for other dates", "calendar", s.Name, "err", err)
+			stored, err := c.storedEvents()
+			return stored, "Couldn't load these dates from Google.", err
+		}
+		live = append(live, events...)
+	}
+	return live, "", nil
 }
 
 func (c *Calendar) storedEvents() ([]storedEvent, error) {

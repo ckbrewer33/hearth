@@ -1,36 +1,10 @@
-import { useState, type ChangeEvent } from 'react';
-import { api, errorMessage } from '../../lib/api';
+import { useState } from 'react';
 import { ConfirmButton } from '../../settings/ConfirmButton';
-import { usePhotos, type Photo, type UploadResult } from './usePhotos';
+import { usePhotos, usePhotoUpload, type Photo } from './usePhotos';
 
 export function PhotosSettings() {
   const { photos, error, reload, setCaption, remove } = usePhotos();
-  const [uploading, setUploading] = useState<number | null>(null);
-  const [report, setReport] = useState<UploadResult | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  async function onPick(event: ChangeEvent<HTMLInputElement>) {
-    // Copy what we need before awaiting: React may reuse the event object.
-    const input = event.currentTarget;
-    const files = [...(input.files ?? [])];
-    if (files.length === 0) return;
-
-    const form = new FormData();
-    for (const file of files) form.append('photos', file);
-
-    setUploading(files.length);
-    setReport(null);
-    setProblem(null);
-    try {
-      setReport(await api<UploadResult>('/api/photos', { method: 'POST', body: form }));
-    } catch (err) {
-      setProblem(errorMessage(err));
-    } finally {
-      setUploading(null);
-      input.value = ''; // allow picking the same files again
-      await reload();
-    }
-  }
+  const { uploading, report, problem, onPick } = usePhotoUpload(reload);
 
   return (
     <>

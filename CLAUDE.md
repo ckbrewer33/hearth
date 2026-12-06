@@ -1,7 +1,27 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Hearth: notes for AI agents
 
 Hearth is a family dashboard for a 27" 2560×1440 touchscreen on a Raspberry Pi 5.
 Read README.md for the layout and for how to add a feature.
+
+## Commands
+
+- `make dev`: Go API on :8080 + Vite on :5173 (Vite proxies `/api`). `make dev-fake`: same against `cmd/fakegoogle`, with `data/fake.db`.
+- `make check`: gofmt, `go vet`, `go test ./...`, `tsc --noEmit`. There are no frontend tests.
+- One test: `go test ./internal/grocery -run TestName`.
+- `make build` / `make build-pi` / `make deploy PI=user@host`.
+- Env: `HEARTH_ADDR` (`:8080`), `HEARTH_DB` (`data/hearth.db`; photos live beside it), `HEARTH_GOOGLE_FAKE`.
+- `hearth reset-pins` clears parents' PINs for a locked-out family.
+
+## How it fits together
+
+- `cmd/hearth/main.go` builds every dependency and the ordered `[]module.Module` list. Shared services (`settings`, `people`, `auth`, `google`) are constructed there and passed into the features that need them (e.g. `calendar` and `chores` take the `people` module).
+- `module.Migrate` applies all modules' migrations in list order; modules implementing `module.Runner` get `Run(ctx)` started after migrations and stopped before the DB closes.
+- `server.New` mounts each module's `Routes`, wraps them in the parents' lock, and serves the embedded React app.
+- Tests: `apitest.Open` (temp SQLite) → `apitest.Serve(t, conn, modules...)` → `apitest.Call`/`Expect`/`Decode`.
 
 ## Stack decisions (settled, don't re-litigate)
 

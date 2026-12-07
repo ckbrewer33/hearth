@@ -4,6 +4,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { PinDialog } from '../features/auth/PinPad';
 import { fetchAuthStatus, unlock } from '../features/auth/useAuth';
 import { useInterval } from '../lib/useInterval';
+import { useWallMenu } from './useWallMenu';
 import './wall.css';
 
 /**
@@ -14,13 +15,18 @@ import './wall.css';
 export const WALL_WIDTH = 2560;
 export const WALL_HEIGHT = 1440;
 
-/** The wall's pages, in menu order. Each is a route under the wall (App.tsx). */
-const PAGES: { path: string; label: string; icon: IconName }[] = [
-  { path: '/', label: 'Home', icon: 'home' },
-  { path: '/calendar', label: 'Calendar', icon: 'calendar' },
-  { path: '/chores', label: 'Chores', icon: 'chores' },
-  { path: '/photos', label: 'Photos', icon: 'photo' },
-  { path: '/grocery', label: 'Grocery', icon: 'cart' },
+/**
+ * The wall's pages, in menu order. Each is a route under the wall (App.tsx).
+ * Parents can hide any but Home from the menu (Settings → Menu); the id is
+ * what the server stores.
+ */
+export const PAGES: { id: string; path: string; label: string; icon: IconName }[] = [
+  { id: 'home', path: '/', label: 'Home', icon: 'home' },
+  { id: 'calendar', path: '/calendar', label: 'Calendar', icon: 'calendar' },
+  { id: 'chores', path: '/chores', label: 'Chores', icon: 'chores' },
+  { id: 'photos', path: '/photos', label: 'Photos', icon: 'photo' },
+  { id: 'grocery', path: '/grocery', label: 'Grocery', icon: 'cart' },
+  { id: 'points', path: '/points', label: 'Points', icon: 'hourglass' },
 ];
 
 /**
@@ -32,6 +38,8 @@ export function Wall() {
   const scale = useFitScale();
   const settings = useSettingsButton();
   const home = useLocation().pathname === '/';
+  // Checked every minute, so hiding a page from a phone reaches the wall soon after.
+  const { hidden } = useWallMenu(60_000);
 
   return (
     <div className="wall-viewport">
@@ -46,7 +54,7 @@ export function Wall() {
         <nav className="wall-nav">
           {/* Home has the big clock; every other page gets a small one here. */}
           {!home && <SmallClock />}
-          {PAGES.map((page) => (
+          {PAGES.filter((page) => page.id === 'home' || !hidden.includes(page.id)).map((page) => (
             // NavLink is a link that knows when its page is showing (Vue: <router-link> with its active class).
             <NavLink key={page.path} to={page.path} end className="wall-nav-item">
               <Icon name={page.icon} size={36} />

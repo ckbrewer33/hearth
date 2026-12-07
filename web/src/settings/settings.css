@@ -6,7 +6,6 @@
   --tap: 46px;
   min-height: 100dvh;
   padding: 16px clamp(16px, 4vw, 48px) 64px;
-  background: var(--bg);
   color: var(--on-bg);
   font-size: 17px;
 }
@@ -60,7 +59,9 @@
   gap: 14px;
   padding: 22px;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
   color: var(--on-surface);
 }
 
@@ -157,7 +158,9 @@
 }
 
 .page-header .btn {
-  background: var(--surface);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
 }
 
 .btn-primary {
@@ -428,4 +431,17 @@ details.panel:not([open]) {
 /* the locked page has no tabs between the header and the keypad */
 .page-header + .page-body {
   margin-top: 24px;
+}
+
+.wallpaper-option {
+  min-height: 110px;
+  justify-content: flex-end;
+  border-radius: var(--radius-sm);
+  color: var(--on-bg);
+}
+
+/* The field is see-through glass; the open list of choices needs a solid background. */
+.field select option {
+  background: var(--surface);
+  color: var(--on-surface);
 }

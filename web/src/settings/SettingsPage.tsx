@@ -7,8 +7,10 @@ import { ChoresSettings } from '../features/chores/ChoresSettings';
 import { GoogleSettings } from '../features/google/GoogleSettings';
 import { PeopleSettings } from '../features/people/PeopleSettings';
 import { PhotosSettings } from '../features/photos/PhotosSettings';
+import { PointsSettings } from '../features/points/PointsSettings';
 import { ThemeSettings } from '../theme/ThemeSettings';
 import { WeatherSettings } from '../features/weather/WeatherSettings';
+import { MenuSettings } from '../wall/MenuSettings';
 import './settings.css';
 
 /**
@@ -22,8 +24,10 @@ const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
   { id: 'calendar', label: 'Calendar', page: () => <CalendarSettings /> },
   { id: 'chores', label: 'Chores', page: () => <ChoresSettings /> },
   { id: 'photos', label: 'Photos', page: () => <PhotosSettings /> },
+  { id: 'points', label: 'Points', page: () => <PointsSettings /> },
   { id: 'weather', label: 'Weather', page: () => <WeatherSettings /> },
   { id: 'google', label: 'Google', page: () => <GoogleSettings /> },
+  { id: 'menu', label: 'Menu', page: () => <MenuSettings /> },
   { id: 'theme', label: 'Theme', page: () => <ThemeSettings /> },
 ];
 

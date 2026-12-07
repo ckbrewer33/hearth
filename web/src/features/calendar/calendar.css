@@ -115,7 +115,9 @@
   place-items: center;
   min-width: var(--tap);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
   color: var(--on-surface);
 }
 

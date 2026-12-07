@@ -6,7 +6,8 @@ and can be opened from any browser on the home network.
 The wall's home page shows the clock, weather, the family's Google Calendars, today's
 chores, a rotating family photo and the grocery list. A menu down the left opens
 each one full screen: the calendar by day, week or month; a column of chores per
-kid; photos big or as a collage (anyone can add more there); and the grocery list.
+kid; photos big or as a collage (anyone can add more there); the grocery list;
+and house points, an hourglass per kid. Parents choose which pages the menu shows.
 Everything is set up in Settings (the gear), from the wall or a phone.
 
 - **Server:** Go (standard library `net/http`), one binary
@@ -43,11 +44,12 @@ internal/apitest/          helpers for tests that drive the API
 internal/settings/         small JSON settings, keyed "<feature>.<name>"
 internal/google/           the Google account connection (OAuth), used by the calendar
 internal/<feature>/        one folder per feature: people, calendar, chores,
-                           grocery, weather, photos
+                           grocery, weather, photos, points (house points);
+                           wall keeps which pages the wall's menu hides
 web/src/wall/              the wall's frame (2560×1440 stage, left menu) and its home page (clock, card grid)
 web/src/settings/          the Settings page and its shared form styles
 web/src/features/<name>/   a feature's widget, settings section and data hooks
-web/src/theme/             themes as data, applied as CSS variables
+web/src/theme/             themes and wallpapers as data, applied as CSS variables
 web/src/lib/               shared React helpers (API calls, timers, auto-reload)
 deploy/                    systemd services, Raspberry Pi setup, Google setup
 ```

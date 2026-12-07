@@ -3,13 +3,14 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/nunito';
 import '@fontsource-variable/fraunces';
-import { applyTheme, savedTheme } from './theme/applyTheme';
+import { applyTheme, applyWallpaper, savedTheme, savedWallpaper } from './theme/applyTheme';
 import { App } from './App';
 import './styles.css';
 
 // Apply the theme before React draws anything, so a reload (e.g. after a
 // deploy) never flashes the default colours first.
 applyTheme(savedTheme());
+applyWallpaper(savedWallpaper());
 
 createRoot(document.getElementById('root')!).render(
   // StrictMode only affects development: it runs effects twice to surface bugs,

@@ -34,8 +34,10 @@ import (
 	"github.com/ckbrewer33/hearth/internal/module"
 	"github.com/ckbrewer33/hearth/internal/people"
 	"github.com/ckbrewer33/hearth/internal/photos"
+	"github.com/ckbrewer33/hearth/internal/points"
 	"github.com/ckbrewer33/hearth/internal/server"
 	"github.com/ckbrewer33/hearth/internal/settings"
+	"github.com/ckbrewer33/hearth/internal/wall"
 	"github.com/ckbrewer33/hearth/internal/weather"
 	"github.com/ckbrewer33/hearth/web"
 )
@@ -103,9 +105,11 @@ func run() error {
 		calendar.New(conn, settingsStore, googleAccount, peopleModule),
 		chores.New(conn, peopleModule),
 		grocery.New(conn),
+		points.New(conn, peopleModule),
 		weather.New(settingsStore),
 		// Photos live next to the database: on the Pi that's /var/lib/hearth, the one folder the service may write to.
 		photos.New(conn, filepath.Join(filepath.Dir(dbPath), "photos")),
+		wall.New(settingsStore),
 	}
 
 	if err := module.Migrate(conn, modules); err != nil {

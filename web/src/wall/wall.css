@@ -27,16 +27,22 @@
   top: 50%;
   left: 50%;
   display: grid;
-  grid-template-columns: 100px minmax(0, 1fr);
+  grid-template-columns: 112px minmax(0, 1fr);
   gap: 28px;
   padding: 44px 64px 64px 16px;
 }
 
-/* The menu down the left: one big touch target per page, Settings at the bottom. */
+/* The menu down the left, a glass strip: one big touch target per page, Settings at the bottom. */
 .wall-nav {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+  color: var(--on-surface);
 }
 
 .wall-nav-item {
@@ -46,14 +52,14 @@
   justify-content: center;
   gap: 4px;
   min-height: 100px; /* above --tap, so it's still an easy target */
-  border-radius: var(--radius-sm);
-  color: var(--on-bg-muted);
+  border-radius: calc(var(--radius-sm) - 8px);
+  color: var(--on-surface-muted);
   font-size: 18px;
   text-decoration: none;
 }
 
 .wall-nav-item.active {
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--on-surface);
 }
 
@@ -66,12 +72,12 @@
   flex-direction: column;
   align-items: center;
   padding: 8px 0 16px;
-  color: var(--on-bg-muted);
+  color: var(--on-surface-muted);
   font-size: 18px;
 }
 
 .wall-nav-time {
-  color: var(--on-bg);
+  color: var(--on-surface);
   font-size: 22px;
   white-space: nowrap;
   font-weight: 700;

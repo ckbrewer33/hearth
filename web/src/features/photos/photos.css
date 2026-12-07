@@ -87,11 +87,7 @@
   cursor: pointer;
 }
 
-/* The big view shows the whole photo, not a crop. */
-.photos-big {
-  background: var(--surface);
-}
-
+/* The big view shows the whole photo, not a crop, on the card's glass. */
 .photos-whole {
   object-fit: contain;
 }

@@ -3,6 +3,7 @@ import { CalendarPage } from './features/calendar/CalendarPage';
 import { ChoresPage } from './features/chores/ChoresPage';
 import { GroceryPage } from './features/grocery/GroceryPage';
 import { PhotosPage } from './features/photos/PhotosPage';
+import { PointsPage } from './features/points/PointsPage';
 import { useAutoReload } from './lib/useAutoReload';
 import { SettingsPage } from './settings/SettingsPage';
 import { Home } from './wall/Home';
@@ -22,6 +23,7 @@ export function App() {
           <Route path="chores" element={<ChoresPage />} />
           <Route path="photos" element={<PhotosPage />} />
           <Route path="grocery" element={<GroceryPage />} />
+          <Route path="points" element={<PointsPage />} />
         </Route>
         <Route path="/settings/:section?" element={<SettingsPage />} />
       </Routes>

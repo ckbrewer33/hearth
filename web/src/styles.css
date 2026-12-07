@@ -13,6 +13,12 @@
  * variables, never raw colours.
  *
  * Sizes are px on the 2560×1440 stage (wall/Wall.tsx) and are not themeable.
+ * Cards and panels are frosted glass (--glass, --glass-blur, --glass-edge)
+ * over a wallpaper (--wallpaper, picked in Settings → Theme). Only top-level
+ * surfaces get the blur: one inside another can't see through its parent,
+ * and every blur costs the Pi. Things inside a card use --surface-raised, a
+ * see-through tint.
+ *
  * Never add `transition` on colours: a theme swap changes the variables
  * underneath, and animating that can leave elements stuck on the old colour.
  */
@@ -26,16 +32,27 @@
   --on-accent: #141414;
   --font: 'Inter Variable', sans-serif;
   --radius: 36px;
+  --wallpaper: none;
+  --glass-strength: 60%;
 
   /* derived from the theme */
   --on-bg-muted: color-mix(in oklab, var(--on-bg) 68%, var(--bg));
   --on-surface-muted: color-mix(in oklab, var(--on-surface) 62%, var(--surface));
-  --surface-raised: color-mix(in oklab, var(--surface) 90%, var(--on-surface));
+  --surface-raised: color-mix(in oklab, var(--on-surface) 9%, transparent);
   --line: color-mix(in oklab, var(--on-surface) 14%, var(--surface));
   --accent-soft: color-mix(in oklab, var(--accent) 22%, var(--surface));
   /* the accent, pulled toward the card's text colour so it stays readable as text */
   --accent-text: color-mix(in oklab, var(--accent) 70%, var(--on-surface));
   --radius-sm: calc(var(--radius) * 0.6);
+
+  /* frosted glass: the card colour, partly see-through, blurring what's behind */
+  --glass: color-mix(in oklab, var(--surface) var(--glass-strength), transparent);
+  --glass-blur: blur(36px) saturate(1.8);
+  /* a bright rim along the top edge, a faint outline, and a soft drop shadow */
+  --glass-edge:
+    inset 0 1.5px 0 color-mix(in oklab, white 28%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, white 10%, transparent),
+    0 24px 60px -24px rgb(0 0 0 / 0.5);
 
   /* fixed for every theme */
   --danger: #e5484d;
@@ -53,7 +70,8 @@ body,
 }
 
 body {
-  background: var(--bg);
+  background: var(--wallpaper), var(--bg);
+  background-attachment: fixed;
   color: var(--on-bg);
   font-family: var(--font);
   -webkit-tap-highlight-color: transparent;
@@ -83,7 +101,9 @@ svg.icon {
   padding: 36px;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
   color: var(--on-surface);
 }
 
@@ -132,7 +152,9 @@ svg.icon {
   gap: 6px;
   padding: 6px;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
 }
 
 .segmented button {

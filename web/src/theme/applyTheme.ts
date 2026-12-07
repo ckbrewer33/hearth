@@ -1,6 +1,8 @@
 import { BUILT_IN_THEMES, CORNERS, DEFAULT_THEME, FONTS, type Theme } from './themes';
+import { DEFAULT_WALLPAPER, WALLPAPERS, type Wallpaper } from './wallpapers';
 
 const STORAGE_KEY = 'hearth.theme';
+const WALLPAPER_KEY = 'hearth.wallpaper';
 
 /**
  * Applies a theme by setting CSS variables on <html>. The derived colours
@@ -17,6 +19,9 @@ export function applyTheme(theme: Theme) {
     '--on-accent': readableOn(theme.colors.accent),
     '--font': FONTS[theme.font].stack,
     '--radius': `${CORNERS[theme.corners].radius}px`,
+    // Cards far from the wall's colour (light cards on a dark wall) turn muddy
+    // when see-through, so those themes get a more solid glass.
+    '--glass-strength': contrastRatio(theme.colors.surface, theme.colors.background) > 3 ? '86%' : '60%',
   };
   const root = document.documentElement.style;
   for (const [name, value] of Object.entries(vars)) root.setProperty(name, value);
@@ -55,4 +60,20 @@ export function savedTheme(): Theme {
 export function saveTheme(theme: Theme) {
   localStorage.setItem(STORAGE_KEY, theme.id);
   applyTheme(theme);
+}
+
+// The wallpaper is chosen per device too, alongside the theme.
+
+export function applyWallpaper(wallpaper: Wallpaper) {
+  document.documentElement.style.setProperty('--wallpaper', wallpaper.image);
+}
+
+export function savedWallpaper(): Wallpaper {
+  const id = localStorage.getItem(WALLPAPER_KEY);
+  return WALLPAPERS.find((w) => w.id === id) ?? DEFAULT_WALLPAPER;
+}
+
+export function saveWallpaper(wallpaper: Wallpaper) {
+  localStorage.setItem(WALLPAPER_KEY, wallpaper.id);
+  applyWallpaper(wallpaper);
 }

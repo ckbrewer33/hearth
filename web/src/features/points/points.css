@@ -1,0 +1,110 @@
+/* ---- the House points page: a column per kid ---- */
+
+.points-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.points-page-header h1 {
+  margin: 0;
+  font-size: 64px;
+}
+
+.points-page-empty {
+  color: var(--on-bg-muted);
+}
+
+.points-columns {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.points-column {
+  align-items: center;
+}
+
+.points-column > header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  align-self: stretch;
+}
+
+.points-column h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 48px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The hourglass takes whatever height the column has left. */
+.hourglass {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.hourglass-glass {
+  fill: var(--surface-raised);
+  stroke: var(--line);
+  stroke-width: 3;
+}
+
+.hourglass-cap {
+  fill: var(--on-surface-muted);
+}
+
+.hourglass-sand {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 0.8s ease-out;
+}
+
+.points-total {
+  margin: 0;
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-total span {
+  color: var(--on-surface-muted);
+  font-size: var(--text);
+  font-weight: 400;
+}
+
+.points-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-self: stretch;
+}
+
+.points-buttons button {
+  min-height: 112px;
+  border-radius: var(--radius-sm);
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.points-add {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.points-remove {
+  background: var(--surface-raised);
+  color: var(--on-surface);
+}
+
+.points-buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

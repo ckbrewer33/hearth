@@ -12,7 +12,9 @@
   margin: 0 auto;
   padding: 28px 24px;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
   color: var(--on-surface);
   text-align: center;
 }
@@ -109,5 +111,6 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: color-mix(in oklab, var(--bg) 85%, transparent);
+  background: color-mix(in oklab, var(--bg) 50%, transparent);
+  backdrop-filter: blur(24px);
 }

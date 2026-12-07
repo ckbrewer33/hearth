@@ -36,9 +36,9 @@ export const FONTS = {
 export type FontId = keyof typeof FONTS;
 
 export const CORNERS = {
-  square: { label: 'Square', radius: 6 },
-  soft: { label: 'Soft', radius: 24 },
-  round: { label: 'Round', radius: 44 },
+  square: { label: 'Square', radius: 10 },
+  soft: { label: 'Soft', radius: 36 },
+  round: { label: 'Round', radius: 56 },
 } as const;
 export type Corners = keyof typeof CORNERS;
 

@@ -25,7 +25,7 @@
   --accent: #e98b3a;
   --on-accent: #141414;
   --font: 'Inter Variable', sans-serif;
-  --radius: 24px;
+  --radius: 36px;
 
   /* derived from the theme */
   --on-bg-muted: color-mix(in oklab, var(--on-bg) 68%, var(--bg));

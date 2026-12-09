@@ -12,7 +12,7 @@ import { usePhotos } from '../features/photos/usePhotos';
 import { WeatherWidget } from '../features/weather/WeatherWidget';
 import { useWeather } from '../features/weather/useWeather';
 
-/** The wall's home page: the clock, the next countdown and the weather, and a card for each feature. */
+/** The wall's home page: the clock and weather, and a card for each feature. */
 export function Home() {
   const weather = useWeather();
   const chores = useChoresToday();
@@ -25,13 +25,15 @@ export function Home() {
     <div className="wall-home">
       <header className="wall-header">
         <Clock />
-        {/* undefined while loading, null when there's nothing to count down to */}
-        <CountdownWidget next={countdown.upcoming ? (countdown.upcoming[0] ?? null) : undefined} error={countdown.error} />
         <WeatherWidget forecast={weather.data} error={weather.error} />
       </header>
       <main className="wall-grid">
         <div className="wall-calendar">
           <CalendarWidget calendar={calendar.calendar} people={people} error={calendar.error} />
+        </div>
+        <div className="wall-countdown">
+          {/* undefined while loading, null when there's nothing to count down to */}
+          <CountdownWidget next={countdown.upcoming ? (countdown.upcoming[0] ?? null) : undefined} error={countdown.error} />
         </div>
         <div className="wall-chores">
           <ChoresWidget days={chores.days} error={chores.error} onToggle={chores.setDone} />

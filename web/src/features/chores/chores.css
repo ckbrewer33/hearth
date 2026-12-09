@@ -1,46 +1,75 @@
-.chores-people {
+/* The kids' initials in the card header: tap one to show their chores. */
+.chores-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 28px;
-  min-height: 0;
-  overflow: hidden;
+  gap: 4px;
 }
 
-/* Each person: who and how far along on the left, their chores on the right. */
-.chores-person {
+.chores-tab {
   display: grid;
-  grid-template-columns: 190px 1fr;
-  align-items: start;
-  gap: 20px;
+  place-items: center;
+  width: var(--tap);
+  border-radius: 50%;
+  opacity: 0.45;
+}
+
+.chores-tab[aria-selected='true'] {
+  opacity: 1;
+}
+
+/* One full-width page per person, side by side; scrolling sideways snaps to the next. */
+.chores-pages {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: 100%;
+  grid-auto-flow: column;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.chores-person {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  min-height: 0;
+  scroll-snap-align: start;
 }
 
 .chores-person > header {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
+  display: flex;
   align-items: center;
-  column-gap: 14px;
-  min-width: 0;
-}
-
-.chores-person > header .avatar {
-  grid-row: span 2;
+  gap: 16px;
 }
 
 .chores-name {
+  flex: 1;
   overflow: hidden;
+  font-size: 40px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* A long list scrolls inside the page. */
 .chores-person ul {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
+}
+
+.chores-person .chore {
+  width: 100%;
+  font-size: var(--text);
+  text-align: left;
 }
 
 .chore {

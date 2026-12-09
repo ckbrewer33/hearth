@@ -107,7 +107,6 @@
 
 .clock {
   display: flex;
-  flex: none; /* the countdown and weather beside it give way instead */
   flex-direction: column;
   gap: 8px;
 }
@@ -117,7 +116,6 @@
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .clock-date {
@@ -131,12 +129,14 @@
  */
 .wall-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1.35fr 1fr; /* chores widest: three kids' lists */
-  /* Groceries on top with the bigger share, so more of the list shows; the photo below. */
-  grid-template-rows: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  grid-template-columns: 1.15fr 1.35fr 1fr;
+  /* The countdown takes what it needs above the chores; groceries get the
+     bigger share on the right, so more of the list shows, with the photo below. */
+  grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 0.75fr);
   grid-template-areas:
-    'calendar chores grocery'
-    'calendar chores photos';
+    'calendar countdown grocery'
+    'calendar chores    grocery'
+    'calendar chores    photos';
   gap: var(--gap);
   min-height: 0;
 }
@@ -147,6 +147,7 @@
 }
 
 .wall-calendar { grid-area: calendar; }
+.wall-countdown { grid-area: countdown; }
 .wall-chores { grid-area: chores; }
 .wall-photos { grid-area: photos; }
 .wall-grocery { grid-area: grocery; }

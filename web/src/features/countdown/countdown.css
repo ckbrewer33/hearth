@@ -23,37 +23,25 @@
   color: var(--on-surface-muted);
 }
 
-/* ---- the widget in the middle of the wall's header ---- */
+/* ---- the home page's card ---- */
 
-.countdown-widget {
-  display: flex;
-  flex: 0 1 820px;
+.card.countdown-widget-set {
+  flex-direction: row;
   align-items: center;
-  gap: 28px;
-  min-width: 480px; /* below this the weather's summary wraps instead */
-  margin: 0 48px;
-  padding: 20px 36px;
-  border-radius: var(--radius);
-  background: var(--glass);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-edge);
+  gap: 32px;
   color: var(--on-surface);
   text-decoration: none;
 }
 
-/* Loading, or nothing set up: a quiet line straight on the wall instead of a card. */
-.countdown-widget.countdown-widget-note {
-  justify-content: center;
-  min-width: 0;
-  background: none;
-  backdrop-filter: none;
-  box-shadow: none;
-  color: var(--on-bg-muted);
-  font-size: var(--text-small);
-  text-align: center;
+.countdown-widget .countdown-days strong {
+  font-size: 120px;
 }
 
-.countdown-widget-text,
+.countdown-widget .countdown-days strong.countdown-days-word {
+  font-size: 72px;
+}
+
+/* name and date beside the number, on the home card and the page */
 .countdown-card-text {
   display: flex;
   flex: 1;
@@ -62,32 +50,6 @@
   min-width: 0;
 }
 
-.countdown-widget-when {
-  display: flex;
-  align-items: baseline;
-  gap: 24px;
-  min-width: 0;
-}
-
-.countdown-widget .countdown-days {
-  margin-left: 0;
-}
-
-.countdown-widget .countdown-days strong {
-  font-size: 72px;
-}
-
-.countdown-widget .countdown-days strong.countdown-days-word {
-  font-size: 48px;
-}
-
-.countdown-widget-date {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.countdown-widget-name,
 .countdown-card-name {
   overflow: hidden;
   font-size: 44px;
@@ -96,7 +58,6 @@
   white-space: nowrap;
 }
 
-.countdown-widget-date,
 .countdown-card-date {
   color: var(--on-surface-muted);
   font-size: var(--text-small);

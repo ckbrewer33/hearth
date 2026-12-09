@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Icon } from '../../components/Icon';
 import type { PersonDay } from './useChores';
@@ -10,25 +11,57 @@ type Props = {
 };
 
 /**
- * Today's chores, one row per person. Tap a chore to check it off (tap again
- * to undo). The arrows mark a chore that's this person's turn today.
+ * Today's chores, one kid at a time: swipe sideways, or tap someone's
+ * initial in the header, to see the next. Tap a chore to check it off (tap
+ * again to undo). The arrows mark a chore that's this person's turn today.
  */
 export function ChoresWidget({ days, error, onToggle }: Props) {
-  // Only people with chores today get a row (parents usually have none).
-  const busy = days?.filter((d) => d.chores.length > 0);
+  // Only people with chores today get a page (parents usually have none).
+  const busy = days?.filter((d) => d.chores.length > 0) ?? [];
+  const scroller = useRef<HTMLDivElement>(null);
+  // Which page is showing. Set from the scroll position, so a swipe and a tap agree.
+  const [shown, setShown] = useState(0);
+
+  function showPage(i: number) {
+    const el = scroller.current;
+    el?.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+  }
+
   return (
     <section className="card chores">
       <header className="card-header">
         <h2>Chores</h2>
+        {busy.length > 1 && (
+          <div className="chores-tabs" role="tablist" aria-label="Whose chores">
+            {busy.map(({ person }, i) => (
+              <button
+                key={person.id}
+                type="button"
+                role="tab"
+                aria-selected={i === shown}
+                aria-label={person.name}
+                className="chores-tab"
+                onClick={() => showPage(i)}
+              >
+                <Avatar name={person.name} color={person.color} size={56} />
+              </button>
+            ))}
+          </div>
+        )}
       </header>
       {error && <p className="card-error">{error}</p>}
       {days?.length === 0 && <p className="card-empty">Add your family in Settings, then give them chores.</p>}
-      {days && days.length > 0 && busy?.length === 0 && <p className="card-empty">No chores today.</p>}
-      <div className="chores-people">
-        {busy?.map(({ person, chores }) => {
+      {days && days.length > 0 && busy.length === 0 && <p className="card-empty">No chores today.</p>}
+      {/* A row of full-width pages that snaps to one person; the browser does the swiping. */}
+      <div
+        ref={scroller}
+        className="chores-pages"
+        onScroll={(e) => setShown(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+      >
+        {busy.map(({ person, chores }) => {
           const done = chores.filter((c) => c.done).length;
           return (
-            <section key={person.id} className="chores-person">
+            <section key={person.id} className="chores-person" aria-label={`${person.name}'s chores`}>
               <header>
                 <Avatar name={person.name} color={person.color} />
                 <span className="chores-name">{person.name}</span>
@@ -43,7 +76,7 @@ export function ChoresWidget({ days, error, onToggle }: Props) {
                       onClick={() => onToggle(chore.id, person.id, !chore.done)}
                     >
                       <span className="chore-check">{chore.done && <Icon name="check" size={28} />}</span>
-                      {chore.title}
+                      <span className="chore-title">{chore.title}</span>
                       {chore.turns && (
                         <span className="chore-turn" title="Your turn today">
                           <Icon name="turns" size={26} />

@@ -28,6 +28,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/auth"
 	"github.com/ckbrewer33/hearth/internal/calendar"
 	"github.com/ckbrewer33/hearth/internal/chores"
+	"github.com/ckbrewer33/hearth/internal/countdown"
 	"github.com/ckbrewer33/hearth/internal/db"
 	"github.com/ckbrewer33/hearth/internal/google"
 	"github.com/ckbrewer33/hearth/internal/grocery"
@@ -106,6 +107,7 @@ func run() error {
 		chores.New(conn, peopleModule),
 		grocery.New(conn),
 		points.New(conn, peopleModule),
+		countdown.New(conn),
 		weather.New(settingsStore),
 		// Photos live next to the database: on the Pi that's /var/lib/hearth, the one folder the service may write to.
 		photos.New(conn, filepath.Join(filepath.Dir(dbPath), "photos")),

@@ -1,0 +1,168 @@
+/* ---- the big number, shared by the widget and the page ---- */
+
+.countdown-days {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: 12px;
+  margin-left: auto;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-days strong {
+  font-size: 88px;
+  font-weight: 700;
+}
+
+.countdown-days strong.countdown-days-word {
+  font-size: 56px;
+}
+
+.countdown-days span {
+  color: var(--on-surface-muted);
+}
+
+/* ---- the widget in the middle of the wall's header ---- */
+
+.countdown-widget {
+  display: flex;
+  flex: 0 1 820px;
+  align-items: center;
+  gap: 28px;
+  min-width: 480px; /* below this the weather's summary wraps instead */
+  margin: 0 48px;
+  padding: 20px 36px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+/* Loading, or nothing set up: a quiet line straight on the wall instead of a card. */
+.countdown-widget.countdown-widget-note {
+  justify-content: center;
+  min-width: 0;
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--on-bg-muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.countdown-widget-text,
+.countdown-card-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.countdown-widget-when {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  min-width: 0;
+}
+
+.countdown-widget .countdown-days {
+  margin-left: 0;
+}
+
+.countdown-widget .countdown-days strong {
+  font-size: 72px;
+}
+
+.countdown-widget .countdown-days strong.countdown-days-word {
+  font-size: 48px;
+}
+
+.countdown-widget-date {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.countdown-widget-name,
+.countdown-card-name {
+  overflow: hidden;
+  font-size: 44px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.countdown-widget-date,
+.countdown-card-date {
+  color: var(--on-surface-muted);
+  font-size: var(--text-small);
+}
+
+/* ---- the Countdown page ---- */
+
+.countdown-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.countdown-page-header h1 {
+  margin: 0;
+  font-size: 64px;
+}
+
+.countdown-page-empty {
+  margin: 0;
+  color: var(--on-bg-muted);
+}
+
+.countdown-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* two across leaves room for names like "Grandma and Grandad visit" */
+  align-content: start;
+  gap: var(--gap);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* .card.… so these win over the shared card styles, whichever stylesheet loads last. */
+.card.countdown-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 28px;
+}
+
+/* The next one gets the whole first row, in the theme's accent colour. */
+.card.countdown-card-next {
+  grid-column: 1 / -1;
+  gap: 40px;
+  padding: 56px 64px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.countdown-card-next .countdown-card-name {
+  font-size: 80px;
+}
+
+.countdown-card-next .countdown-card-date,
+.countdown-card-next .countdown-days span {
+  color: color-mix(in oklab, var(--on-accent) 75%, var(--accent));
+  font-size: var(--text);
+}
+
+.countdown-card-next .countdown-days strong {
+  font-size: 180px;
+}
+
+.countdown-card-next .countdown-days strong.countdown-days-word {
+  font-size: 120px;
+}

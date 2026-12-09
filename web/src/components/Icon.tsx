@@ -28,6 +28,8 @@ const PATHS = {
     </>
   ),
   hourglass: <path d="M6 3h12M6 21h12M7.5 3v2.5C7.5 9 12 10 12 12s-4.5 3-4.5 6.5V21M16.5 3v2.5C16.5 9 12 10 12 12s4.5 3 4.5 6.5V21" />,
+  flag: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
+  gift: <path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C10 3 7 3 7 5s2.5 2 5 2c2.5 0 5 0 5-2s-3-2-5 2" />,
   turns: <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />,
   settings: (
     <>

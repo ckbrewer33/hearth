@@ -4,6 +4,7 @@ import { PinPad } from '../features/auth/PinPad';
 import { lock, useAuth } from '../features/auth/useAuth';
 import { CalendarSettings } from '../features/calendar/CalendarSettings';
 import { ChoresSettings } from '../features/chores/ChoresSettings';
+import { CountdownSettings } from '../features/countdown/CountdownSettings';
 import { GoogleSettings } from '../features/google/GoogleSettings';
 import { PeopleSettings } from '../features/people/PeopleSettings';
 import { PhotosSettings } from '../features/photos/PhotosSettings';
@@ -25,6 +26,7 @@ const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
   { id: 'chores', label: 'Chores', page: () => <ChoresSettings /> },
   { id: 'photos', label: 'Photos', page: () => <PhotosSettings /> },
   { id: 'points', label: 'Points', page: () => <PointsSettings /> },
+  { id: 'countdown', label: 'Countdowns', page: () => <CountdownSettings /> },
   { id: 'weather', label: 'Weather', page: () => <WeatherSettings /> },
   { id: 'google', label: 'Google', page: () => <GoogleSettings /> },
   { id: 'menu', label: 'Menu', page: () => <MenuSettings /> },

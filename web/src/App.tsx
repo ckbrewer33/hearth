@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { CalendarPage } from './features/calendar/CalendarPage';
 import { ChoresPage } from './features/chores/ChoresPage';
+import { CountdownPage } from './features/countdown/CountdownPage';
 import { GroceryPage } from './features/grocery/GroceryPage';
 import { PhotosPage } from './features/photos/PhotosPage';
 import { PointsPage } from './features/points/PointsPage';
@@ -24,6 +25,7 @@ export function App() {
           <Route path="photos" element={<PhotosPage />} />
           <Route path="grocery" element={<GroceryPage />} />
           <Route path="points" element={<PointsPage />} />
+          <Route path="countdown" element={<CountdownPage />} />
         </Route>
         <Route path="/settings/:section?" element={<SettingsPage />} />
       </Routes>

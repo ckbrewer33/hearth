@@ -6,6 +6,7 @@ import { GroceryPage } from './features/grocery/GroceryPage';
 import { PhotosPage } from './features/photos/PhotosPage';
 import { PointsPage } from './features/points/PointsPage';
 import { useAutoReload } from './lib/useAutoReload';
+import { ThemePage } from './theme/ThemePage';
 import { SettingsPage } from './settings/SettingsPage';
 import { Home } from './wall/Home';
 import { Wall } from './wall/Wall';
@@ -26,6 +27,7 @@ export function App() {
           <Route path="grocery" element={<GroceryPage />} />
           <Route path="points" element={<PointsPage />} />
           <Route path="countdown" element={<CountdownPage />} />
+          <Route path="theme" element={<ThemePage />} />
         </Route>
         <Route path="/settings/:section?" element={<SettingsPage />} />
       </Routes>

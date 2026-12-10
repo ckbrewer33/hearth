@@ -8,8 +8,9 @@ birthday), weather, the family's Google Calendars, today's chores, a rotating
 family photo and the grocery list. A menu down the left opens each one full
 screen: the calendar by day, week or month; a column of chores per kid; photos
 big or as a collage (anyone can add more there); the grocery list; house points,
-an hourglass per kid; and every countdown, soonest first. Parents choose which
-pages the menu shows.
+an hourglass per kid; every countdown, soonest first; and a Theme page where
+anyone, kids included, can change the wall's colours and wallpaper. Parents
+choose which pages the menu shows.
 Everything is set up in Settings (the gear), from the wall or a phone.
 
 - **Server:** Go (standard library `net/http`), one binary

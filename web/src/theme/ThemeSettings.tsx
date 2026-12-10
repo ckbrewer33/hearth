@@ -1,15 +1,14 @@
-import { useState } from 'react';
-import { saveTheme, savedTheme, saveWallpaper, savedWallpaper } from './applyTheme';
 import { BUILT_IN_THEMES, CORNERS, FONTS } from './themes';
+import { useThemeChoice } from './useThemeChoice';
 import { WALLPAPERS } from './wallpapers';
 
 /**
  * Pick this screen's theme. The choice is per device for now (the wall and
- * each phone can differ); a theme maker for the kids comes later.
+ * each phone can differ). The wall has the same choice on its Theme page, for
+ * the kids; a theme maker for them comes later.
  */
 export function ThemeSettings() {
-  const [current, setCurrent] = useState(() => savedTheme().id);
-  const [wallpaper, setWallpaper] = useState(() => savedWallpaper().id);
+  const { theme: current, wallpaper, chooseTheme, chooseWallpaper } = useThemeChoice();
 
   return (
     <>
@@ -21,11 +20,8 @@ export function ThemeSettings() {
             <button
               key={theme.id}
               className="theme-option"
-              aria-pressed={theme.id === current}
-              onClick={() => {
-                saveTheme(theme);
-                setCurrent(theme.id);
-              }}
+              aria-pressed={theme.id === current.id}
+              onClick={() => chooseTheme(theme)}
               style={{
                 background: theme.colors.background,
                 color: theme.colors.onBackground,
@@ -57,11 +53,8 @@ export function ThemeSettings() {
             <button
               key={w.id}
               className="theme-option wallpaper-option"
-              aria-pressed={w.id === wallpaper}
-              onClick={() => {
-                saveWallpaper(w);
-                setWallpaper(w.id);
-              }}
+              aria-pressed={w.id === wallpaper.id}
+              onClick={() => chooseWallpaper(w)}
               // The theme's own variables, so each preview shows how it looks with the current theme.
               style={{ background: `${w.image}, var(--bg)` }}
             >

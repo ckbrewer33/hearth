@@ -6,9 +6,13 @@
 //	HEARTH_ADDR  address to listen on (default ":8080")
 //	HEARTH_DB    database file (default "data/hearth.db")
 //	HEARTH_GOOGLE_FAKE  for testing only: the URL of `go run ./cmd/fakegoogle`
+//	HEARTH_UPDATES      "on" lets Hearth update itself from GitHub releases;
+//	                    only where systemd restarts it (the Pi's unit sets it)
+//	HEARTH_UPDATE_REPO  the (public) GitHub repository releases come from
+//	HEARTH_UPDATE_API   for testing only: a stand-in for https://api.github.com
 //
 // `hearth reset-pins` removes the parents' PINs, for a family locked out of
-// Settings, and exits.
+// Settings, and exits. `hearth version` prints the version and exits.
 package main
 
 import (
@@ -38,6 +42,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/points"
 	"github.com/ckbrewer33/hearth/internal/server"
 	"github.com/ckbrewer33/hearth/internal/settings"
+	"github.com/ckbrewer33/hearth/internal/update"
 	"github.com/ckbrewer33/hearth/internal/wall"
 	"github.com/ckbrewer33/hearth/internal/weather"
 	"github.com/ckbrewer33/hearth/web"
@@ -62,8 +67,13 @@ func main() {
 
 // command runs a one-off command instead of the server.
 func command(args []string) error {
+	if len(args) == 1 && args[0] == "version" {
+		// The updater runs this on a download to check it works and is the release it claims.
+		fmt.Println(version)
+		return nil
+	}
 	if len(args) != 1 || args[0] != "reset-pins" {
-		return fmt.Errorf("unknown command %q (the only one is `hearth reset-pins`)", strings.Join(args, " "))
+		return fmt.Errorf("unknown command %q (try `hearth reset-pins` or `hearth version`)", strings.Join(args, " "))
 	}
 	dbPath := env("HEARTH_DB", "data/hearth.db")
 	if _, err := os.Stat(dbPath); err != nil {
@@ -85,12 +95,25 @@ func command(args []string) error {
 func run() error {
 	addr := env("HEARTH_ADDR", ":8080")
 	dbPath := env("HEARTH_DB", "data/hearth.db")
+	// Updates and database copies live next to the database: on the Pi that's
+	// /var/lib/hearth, the one folder the service may write to.
+	dataDir := filepath.Dir(dbPath)
+	updateDir := filepath.Join(dataDir, "update")
+
+	// If a newer Hearth has been downloaded, this doesn't return: it runs instead.
+	update.Handover(version, updateDir)
 
 	conn, err := db.Open(dbPath)
 	if err != nil {
 		return err
 	}
 	defer conn.Close()
+
+	// Stop cleanly on Ctrl-C or `systemctl stop`, or to restart into an update:
+	// finish in-flight requests and background jobs, then close the database
+	// (the deferred conn.Close).
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
 	// Every feature is one line here. Remove a line and the feature is gone
 	// (its tables stay in the database until you drop them).
@@ -110,8 +133,21 @@ func run() error {
 		countdown.New(conn),
 		weather.New(settingsStore),
 		// Photos live next to the database: on the Pi that's /var/lib/hearth, the one folder the service may write to.
-		photos.New(conn, filepath.Join(filepath.Dir(dbPath), "photos")),
+		photos.New(conn, filepath.Join(dataDir, "photos")),
 		wall.New(settingsStore),
+		update.New(conn, settingsStore, update.Config{
+			Version:   version,
+			Repo:      env("HEARTH_UPDATE_REPO", "ckbrewer33/hearth"),
+			API:       env("HEARTH_UPDATE_API", "https://api.github.com"),
+			Dir:       updateDir,
+			BackupDir: filepath.Join(dataDir, "backups"),
+			Enabled:   os.Getenv(update.EnabledEnv) == "on" && version != "dev",
+			// Exiting is the restart: systemd (Restart=always) starts Hearth again, and Handover picks the update.
+			Restart: func() {
+				slog.Info("restarting into the update")
+				stop()
+			},
+		}),
 	}
 
 	if err := module.Migrate(conn, modules); err != nil {
@@ -123,11 +159,6 @@ func run() error {
 		Handler:           server.New(server.Config{Version: buildVersion(), Modules: modules, Web: web.Dist(), Lock: lock}),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
-
-	// Stop cleanly on Ctrl-C or `systemctl stop`: finish in-flight requests
-	// and background jobs, then close the database (the deferred conn.Close).
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	var background sync.WaitGroup
 	defer func() { stop(); background.Wait() }() // stop them even if the server failed to start

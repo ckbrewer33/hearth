@@ -8,13 +8,18 @@ Wants=network-online.target
 ExecStart=/opt/hearth/hearth
 Environment=HEARTH_ADDR=:8080
 Environment=HEARTH_DB=/var/lib/hearth/hearth.db
+# Hearth updates itself from the repository's GitHub releases: it downloads
+# into /var/lib/hearth/update and exits, and Restart=always starts it again.
+Environment=HEARTH_UPDATES=on
 
 # Run as a throwaway system user that can write only to /var/lib/hearth.
 DynamicUser=yes
 StateDirectory=hearth
 
 Restart=always
-RestartSec=2
+# Long enough that a broken update's 3 failed starts stay under systemd's
+# limit (5 starts in 10s), so the installed Hearth gets its turn.
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target

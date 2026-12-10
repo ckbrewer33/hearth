@@ -11,6 +11,7 @@ import { PeopleSettings } from '../features/people/PeopleSettings';
 import { PhotosSettings } from '../features/photos/PhotosSettings';
 import { PointsSettings } from '../features/points/PointsSettings';
 import { ThemeSettings } from '../theme/ThemeSettings';
+import { UpdateSettings } from '../features/update/UpdateSettings';
 import { WeatherSettings } from '../features/weather/WeatherSettings';
 import { MenuSettings } from '../wall/MenuSettings';
 import './settings.css';
@@ -32,6 +33,7 @@ const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
   { id: 'google', label: 'Google', page: () => <GoogleSettings /> },
   { id: 'menu', label: 'Menu', page: () => <MenuSettings /> },
   { id: 'theme', label: 'Theme', page: () => <ThemeSettings /> },
+  { id: 'update', label: 'Updates', page: () => <UpdateSettings /> },
 ];
 
 export function SettingsPage() {

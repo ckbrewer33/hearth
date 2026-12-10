@@ -49,7 +49,8 @@ internal/google/           the Google account connection (OAuth), used by the ca
 internal/<feature>/        one folder per feature: people, calendar, chores,
                            grocery, weather, photos, points (house points),
                            countdown (days to a vacation or birthday);
-                           wall keeps which pages the wall's menu hides
+                           wall keeps which pages the wall's menu hides;
+                           update installs new releases from GitHub
 web/src/wall/              the wall's frame (2560×1440 stage, left menu, clock and weather) and its home page (card grid)
 web/src/settings/          the Settings page and its shared form styles
 web/src/features/<name>/   a feature's widget, settings section and data hooks
@@ -93,5 +94,8 @@ The calendar reads Google Calendar (read-only). Each family registers their own 
 
 ## Deploying to the Pi
 
-See [deploy/PI-SETUP.md](deploy/PI-SETUP.md). In short: `make install-pi` once,
-then `make deploy` for every update. The wall notices the new version and reloads by itself.
+See [deploy/PI-SETUP.md](deploy/PI-SETUP.md). In short: `make install-pi` and
+`make deploy` once, then `make release V=x.y.z` for every update: it publishes a
+GitHub Release, which the Pi installs by itself overnight, or straight away from
+Settings → Updates. The wall notices the new version and reloads by itself.
+`make deploy` still copies a build straight over SSH, for trying something out.

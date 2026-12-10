@@ -13,6 +13,7 @@ Read README.md for the layout and for how to add a feature.
 - `make check`: gofmt, `go vet`, `go test ./...`, `tsc --noEmit`. There are no frontend tests.
 - One test: `go test ./internal/grocery -run TestName`.
 - `make build` / `make build-pi` / `make deploy PI=user@host`.
+- `make release V=0.2.0`: tags, builds for the Pi here, and publishes a GitHub Release with `gh`. The Pi updates itself from this (public) repo's releases (`internal/update`).
 - Env: `HEARTH_ADDR` (`:8080`), `HEARTH_DB` (`data/hearth.db`; photos live beside it), `HEARTH_GOOGLE_FAKE`.
 - `hearth reset-pins` clears parents' PINs for a locked-out family.
 

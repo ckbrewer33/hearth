@@ -1,7 +1,9 @@
 # Setting up the Raspberry Pi
 
 The Pi runs both the Hearth server and the Chromium kiosk that shows it.
-Nothing is ever built on the Pi: `make deploy` cross-compiles on your machine and copies one file over.
+Nothing is ever built on the Pi: everything is cross-compiled on your machine.
+The first install goes over SSH (`make deploy`); after that the Pi updates
+itself from the GitHub repository's releases (see "Updates" below).
 
 ## 1. Install the OS
 
@@ -41,11 +43,15 @@ The touchscreen's on-screen keyboard is set in the Pi's desktop settings:
 ## 3. Install and deploy (from your dev machine)
 
 ```bash
-make install-pi PI=you@hearth.local   # once: installs both services
-make deploy PI=you@hearth.local       # every update after this
+make install-pi PI=you@hearth.local   # installs both services
+make deploy PI=you@hearth.local       # installs Hearth itself
 ```
 
 Reboot the Pi after the first deploy. It should boot straight into the wall.
+
+**Already set up before updates existed?** Run both again: `make install-pi`
+(the server's service gained `HEARTH_UPDATES=on`), then `make deploy` (the
+Hearth on the Pi is too old to have the updater in it).
 
 To stop typing `PI=...` every time, put `export PI=you@hearth.local` in your shell profile.
 
@@ -75,11 +81,44 @@ Stop the service first: it runs as its own user, and with it stopped the
 database is left with no files owned by root. (This hasn't yet been tried on
 the Pi itself.)
 
+## Updates
+
+Hearth updates itself from the repository's GitHub releases, which needs the
+repository to be public (so the Pi needs no GitHub sign-in). To ship a change:
+
+```bash
+git push                    # main must be pushed: a release is made from it
+make release V=0.2.0        # tag, build for the Pi, publish the release (needs `gh auth login` once)
+```
+
+The Pi then installs it between 3 and 5 AM, or straight away from
+**Settings → Updates → Update now**. Parents can turn the overnight install off
+there.
+
+How it works, in case something looks odd:
+
+- The service can't write to `/opt/hearth`, so a release downloads into
+  `/var/lib/hearth/update`. It's checked against the release's `SHA256SUMS`
+  and test-run before anything changes.
+- The database is copied to `/var/lib/hearth/backups/` first (the newest 3 are kept).
+- Hearth then exits, systemd starts `/opt/hearth/hearth` again, and that hands
+  over to the newer download.
+- If the download fails to start 3 times in a row, the installed
+  `/opt/hearth/hearth` runs instead, and Settings says so. Fix it and release
+  a newer version.
+- `make deploy` puts a build in `/opt/hearth`. A download that isn't newer than
+  it is thrown away.
+
+The checksum catches a broken download, not a malicious one: whoever can
+publish releases on the GitHub repository decides what the Pi runs, so keep
+that account secure (two-factor sign-in).
+
 ## Day to day
 
 | What | Command |
 |---|---|
-| Ship an update | `make deploy` (the wall reloads itself within 30 seconds) |
+| Ship an update | `make release V=x.y.z`, then wait for tonight or tap Update now in Settings → Updates |
+| Try a build without releasing | `make deploy` (the wall reloads itself within 30 seconds) |
 | Watch the server log | `make logs` |
 | Restart the kiosk browser | `ssh hearth.local systemctl --user restart hearth-kiosk` |
 | Copy the database off the Pi | `ssh hearth.local 'sudo sqlite3 /var/lib/hearth/hearth.db ".backup /tmp/hearth.db"' && scp hearth.local:/tmp/hearth.db .` |

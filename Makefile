@@ -10,7 +10,7 @@ VERSION := $(shell git describe --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X main.version=$(VERSION)
 
 .DEFAULT_GOAL := help
-.PHONY: help dev dev-fake web build build-pi test check deploy install-pi logs clean
+.PHONY: help dev dev-fake web build build-pi test check release deploy install-pi logs clean
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
@@ -52,6 +52,29 @@ check: web/node_modules/.installed ## Everything that should pass before a commi
 	go vet ./...
 	go test ./...
 	cd web && npm run typecheck
+
+# A release is what the Pi installs by itself (overnight, or Settings → Updates
+# → Update now). It's built here, like everything else, and published on this
+# repository's GitHub Releases page, which the Pi checks (it must be public).
+# The tag is made first so the build's `git describe` version is exactly vX.Y.Z,
+# hence the second `make` (VERSION above was worked out before the tag existed).
+release: ## Publish a release the Pi will install: make release V=0.2.0
+	@echo "$(V)" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || (echo "Usage: make release V=0.2.0 (no leading v)" && false)
+	@test -z "$$(git status --porcelain)" || (echo "Commit or stash your changes first: a release is exactly what's committed." && false)
+	@git fetch -q origin main && test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" \
+		|| (echo "HEAD isn't origin/main. Push main (or check it out) first." && false)
+	@! git rev-parse -q --verify "refs/tags/v$(V)" >/dev/null || (echo "v$(V) already exists." && false)
+	@command -v gh >/dev/null || (echo "Needs the GitHub CLI: https://cli.github.com, then gh auth login" && false)
+	$(MAKE) check
+	git tag -a v$(V) -m "Hearth v$(V)"
+	$(MAKE) build-pi || (git tag -d v$(V) && false)
+	@go version -m bin/hearth-linux-arm64 | grep -q -- '-X main.version=v$(V)[ "]' \
+		|| (git tag -d v$(V); echo "The build isn't stamped v$(V); tag removed." && false)
+	rm -rf bin/release && mkdir -p bin/release && cp bin/hearth-linux-arm64 bin/release/
+	cd bin/release && sha256sum hearth-linux-arm64 > SHA256SUMS
+	git push origin v$(V)
+	gh release create v$(V) bin/release/hearth-linux-arm64 bin/release/SHA256SUMS --title "Hearth v$(V)" --generate-notes
+	@echo "Released v$(V). The Pi installs it tonight, or now from Settings → Updates."
 
 deploy: build-pi ## Build for the Pi, copy it over and restart (the wall reloads itself)
 	scp bin/hearth-linux-arm64 $(PI):/tmp/hearth

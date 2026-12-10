@@ -42,71 +42,68 @@ export const CORNERS = {
 } as const;
 export type Corners = keyof typeof CORNERS;
 
+/*
+ * Quiet on purpose: the wall is for the family's calendar, chores and lists,
+ * so a theme should recede. Cards sit only a step away from the wall in tone,
+ * and each theme has one muted accent.
+ */
 export const BUILT_IN_THEMES: Theme[] = [
+  // Dark
   {
-    id: 'hearth',
-    name: 'Hearth',
-    colors: {
-      background: '#17120f',
-      onBackground: '#f5ebdf',
-      surface: '#251d18',
-      onSurface: '#f5ebdf',
-      accent: '#e98b3a',
-    },
+    id: 'walnut',
+    name: 'Walnut',
+    colors: { background: '#1b1917', onBackground: '#eae0d5', surface: '#26231f', onSurface: '#eae0d5', accent: '#c6ac8f' },
     font: 'clean',
     corners: 'soft',
   },
   {
-    id: 'daylight',
-    name: 'Daylight',
-    colors: {
-      background: '#e9e3da',
-      onBackground: '#2a221d',
-      surface: '#fffcf7',
-      onSurface: '#2a221d',
-      accent: '#c4511a',
-    },
+    id: 'slate',
+    name: 'Slate',
+    colors: { background: '#1e2125', onBackground: '#e9ecef', surface: '#292d32', onSurface: '#e9ecef', accent: '#8d99ae' },
     font: 'clean',
     corners: 'soft',
   },
   {
-    id: 'ocean',
-    name: 'Ocean',
-    colors: {
-      background: '#0a2433',
-      onBackground: '#e3f3fa',
-      surface: '#103547',
-      onSurface: '#e3f3fa',
-      accent: '#38c5bd',
-    },
+    id: 'moss',
+    name: 'Moss',
+    colors: { background: '#1f2b24', onBackground: '#e6e8df', surface: '#29382f', onSurface: '#e6e8df', accent: '#a3b18a' },
     font: 'clean',
-    corners: 'square',
-  },
-  // An example of the kind of theme a kid might make: dark background, light cards.
-  {
-    id: 'dino',
-    name: 'Dino',
-    colors: {
-      background: '#244a33',
-      onBackground: '#f2f7e4',
-      surface: '#fdf6dc',
-      onSurface: '#2c3a22',
-      accent: '#ff7a2f',
-    },
-    font: 'rounded',
-    corners: 'round',
+    corners: 'soft',
   },
   {
-    id: 'storybook',
-    name: 'Storybook',
-    colors: {
-      background: '#3b2a4a',
-      onBackground: '#f6eefc',
-      surface: '#fbf6ee',
-      onSurface: '#33263f',
-      accent: '#8a5cc7',
-    },
-    font: 'storybook',
+    id: 'harbor',
+    name: 'Harbor',
+    colors: { background: '#15233a', onBackground: '#f1faee', surface: '#1d2f4a', onSurface: '#f1faee', accent: '#a8dadc' },
+    font: 'clean',
+    corners: 'soft',
+  },
+  // Light
+  {
+    id: 'sand',
+    name: 'Sand',
+    colors: { background: '#e8e2da', onBackground: '#3b332c', surface: '#f5f1ec', onSurface: '#3b332c', accent: '#9a7658' },
+    font: 'clean',
+    corners: 'soft',
+  },
+  {
+    id: 'mist',
+    name: 'Mist',
+    colors: { background: '#e4e7ea', onBackground: '#212529', surface: '#f5f6f8', onSurface: '#212529', accent: '#457b9d' },
+    font: 'clean',
+    corners: 'soft',
+  },
+  {
+    id: 'sage',
+    name: 'Sage',
+    colors: { background: '#d9d8cd', onBackground: '#2c3a30', surface: '#efeee7', onSurface: '#2c3a30', accent: '#588157' },
+    font: 'clean',
+    corners: 'soft',
+  },
+  {
+    id: 'linen',
+    name: 'Linen',
+    colors: { background: '#ebe7d3', onBackground: '#3d405b', surface: '#f8f6ec', onSurface: '#3d405b', accent: '#5e957b' },
+    font: 'clean',
     corners: 'soft',
   },
 ];

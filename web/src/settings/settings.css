@@ -135,11 +135,18 @@
 .field-row {
   display: flex;
   flex-wrap: wrap;
+  /* Bottoms line up, so a button sits level with the inputs beside it, not with their labels. */
+  align-items: flex-end;
   gap: 12px;
 }
 
 .field-row > .field {
   flex: 1 1 180px;
+}
+
+/* Overrides .btn-primary's flex-start, which suits a button on its own line but not one in a row. */
+.field-row > .btn {
+  align-self: flex-end;
 }
 
 .btn {

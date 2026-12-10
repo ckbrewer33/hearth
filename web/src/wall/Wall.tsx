@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { NavLink, Outlet, useNavigate } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { PinDialog } from '../features/auth/PinPad';
 import { fetchAuthStatus, unlock } from '../features/auth/useAuth';
-import { useInterval } from '../lib/useInterval';
+import { WeatherWidget } from '../features/weather/WeatherWidget';
+import { useWeather } from '../features/weather/useWeather';
+import { Clock } from './Clock';
 import { useWallMenu } from './useWallMenu';
 import './wall.css';
 
 /**
- * The wall is designed on a fixed 2560×1440 stage (the 27" touchscreen) and
- * scaled to fit whatever window it's in, so a laptop browser shows exactly
- * what the wall will show. Change the size here if the screen changes.
+ * The wall is designed on a 2560×1440 stage (the 27" touchscreen) and scaled
+ * to fit whatever window it's in. A window taller than 16:9 (a laptop browser)
+ * makes the stage taller rather than leaving empty bands above and below, so
+ * the cards get the extra room; on the wall itself it's exactly 2560×1440.
+ * Change the size here if the screen changes.
  */
 export const WALL_WIDTH = 2560;
 export const WALL_HEIGHT = 1440;
@@ -31,14 +35,13 @@ export const PAGES: { id: string; path: string; label: string; icon: IconName }[
 ];
 
 /**
- * The frame every wall page shares: the scaled stage and the menu down the
- * left. The page itself appears where <Outlet /> is (Vue: a layout with its
- * own <router-view>).
+ * The frame every wall page shares: the scaled stage, the menu down the left
+ * and the clock and weather across the top. The page itself appears where
+ * <Outlet /> is (Vue: a layout with its own <router-view>).
  */
 export function Wall() {
-  const scale = useFitScale();
+  const { scale, height } = useFit();
   const settings = useSettingsButton();
-  const home = useLocation().pathname === '/';
   // Checked every minute, so hiding a page from a phone reaches the wall soon after.
   const { hidden } = useWallMenu(60_000);
 
@@ -48,13 +51,11 @@ export function Wall() {
         className="wall"
         style={{
           width: WALL_WIDTH,
-          height: WALL_HEIGHT,
+          height,
           transform: `translate(-50%, -50%) scale(${scale})`,
         }}
       >
         <nav className="wall-nav">
-          {/* Home has the big clock; every other page gets a small one here. */}
-          {!home && <SmallClock />}
           {PAGES.filter((page) => page.id === 'home' || !hidden.includes(page.id)).map((page) => (
             // NavLink is a link that knows when its page is showing (Vue: <router-link> with its active class).
             <NavLink key={page.path} to={page.path} end className="wall-nav-item">
@@ -67,6 +68,7 @@ export function Wall() {
             <span>Settings</span>
           </button>
         </nav>
+        <WallHeader />
         <div className="wall-page">
           <Outlet />
         </div>
@@ -84,16 +86,17 @@ export function Wall() {
   );
 }
 
-function SmallClock() {
-  const [now, setNow] = useState(() => new Date());
-  useInterval(() => setNow(new Date()), 1000);
+/**
+ * The clock and weather, on every page. Its own component so the weather it
+ * fetches only re-renders this strip, not the whole wall.
+ */
+function WallHeader() {
+  const weather = useWeather();
   return (
-    <div className="wall-nav-clock">
-      <span className="wall-nav-time">{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
-      <span>
-        {now.toLocaleDateString([], { weekday: 'short' })} {now.getDate()}
-      </span>
-    </div>
+    <header className="wall-header">
+      <Clock />
+      <WeatherWidget forecast={weather.data} error={weather.error} />
+    </header>
   );
 }
 
@@ -122,19 +125,24 @@ function useSettingsButton() {
   };
 }
 
-/** How much to shrink (or grow) the stage so it fits the window. */
-function useFitScale() {
-  const [scale, setScale] = useState(fit);
+/**
+ * How much to shrink (or grow) the stage so its width or height fits the
+ * window, and how tall the stage must then be to fill the window's height.
+ */
+function useFit() {
+  const [size, setSize] = useState(fit);
 
   useEffect(() => {
-    const onResize = () => setScale(fit());
+    const onResize = () => setSize(fit());
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []); // [] = set up once when the wall appears, clean up when it goes
 
-  return scale;
+  return size;
 }
 
 function fit() {
-  return Math.min(window.innerWidth / WALL_WIDTH, window.innerHeight / WALL_HEIGHT);
+  const scale = Math.min(window.innerWidth / WALL_WIDTH, window.innerHeight / WALL_HEIGHT);
+  // Never shorter than the design height; floor so rounding can't make it overflow the window.
+  return { scale, height: Math.max(WALL_HEIGHT, Math.floor(window.innerHeight / scale)) };
 }

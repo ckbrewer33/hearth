@@ -42,7 +42,7 @@ Read README.md for the layout and for how to add a feature.
   - data and API calls go in a custom hook (`useGroceryItems`), separate from the card component,
   - layout with flexbox and grid.
   These keep the code close to React Native, which the owner also wants to learn.
-- **The wall** is a fixed 2560×1440 stage scaled to fit (`web/src/wall/Wall.tsx`).
+- **The wall** is a 2560×1440 stage scaled to fit (`web/src/wall/Wall.tsx`); in a window taller than 16:9 the stage grows taller, so pages must stretch, not assume 1440px.
   - CSS sizes are px on that stage.
   - Touch targets are at least `var(--tap)` (88px).
   - The page itself never scrolls; a long list scrolls inside its card.

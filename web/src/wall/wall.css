@@ -27,13 +27,19 @@
   top: 50%;
   left: 50%;
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: 144px minmax(0, 1fr);
+  /* The clock and weather take what they need; the page gets the rest. */
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'nav header'
+    'nav page';
+  gap: var(--gap) 28px;
   padding: 44px 64px 64px 16px;
 }
 
 /* The menu down the left, a glass strip: one big touch target per page, Settings at the bottom. */
 .wall-nav {
+  grid-area: nav;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -52,6 +58,7 @@
   justify-content: center;
   gap: 4px;
   min-height: 100px; /* above --tap, so it's still an easy target */
+  padding: 0 12px; /* so the longest label ("Countdown") doesn't touch the edges */
   border-radius: calc(var(--radius-sm) - 8px);
   color: var(--on-surface-muted);
   font-size: 18px;
@@ -67,38 +74,16 @@
   margin-top: auto;
 }
 
-.wall-nav-clock {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 8px 0 16px;
-  color: var(--on-surface-muted);
-  font-size: 18px;
-}
-
-.wall-nav-time {
-  color: var(--on-surface);
-  font-size: 22px;
-  white-space: nowrap;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Where each page goes. Pages fill it and never scroll; long lists scroll inside their card. */
 .wall-page {
+  grid-area: page;
   display: grid;
   min-width: 0;
   min-height: 0;
 }
 
-.wall-home {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--gap);
-  min-height: 0;
-}
-
 .wall-header {
+  grid-area: header;
   display: flex;
   align-items: center;
   justify-content: space-between;

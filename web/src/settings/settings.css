@@ -163,6 +163,12 @@
   box-shadow: var(--glass-edge);
 }
 
+/* Icon and label side by side; the chevron's own whitespace stands in for the left padding. */
+.btn-back {
+  gap: 6px;
+  padding-left: 10px;
+}
+
 .btn-primary {
   align-self: flex-start;
   background: var(--accent);

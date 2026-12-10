@@ -8,13 +8,13 @@ export function Clock() {
   useInterval(() => setNow(new Date()), 1000);
 
   return (
-    <header className="clock">
+    <div className="clock">
       <span className="clock-time">
         {now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
       </span>
       <span className="clock-date">
         {now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}
       </span>
-    </header>
+    </div>
   );
 }

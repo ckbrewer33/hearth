@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink, Navigate, useNavigate, useParams } from 'react-router';
+import { Icon } from '../components/Icon';
 import { PinPad } from '../features/auth/PinPad';
 import { lock, useAuth } from '../features/auth/useAuth';
 import { CalendarSettings } from '../features/calendar/CalendarSettings';
@@ -46,8 +47,9 @@ export function SettingsPage() {
     <header className="page-header">
       {/* The kiosk has no browser back button, so the way back is always on screen.
           Leaving locks Settings again, so the next person at the wall can't wander in. */}
-      <Link to="/" className="btn" onClick={lock}>
-        ← Back to the wall
+      <Link to="/" className="btn btn-back" onClick={lock}>
+        <Icon name="chevronLeft" size={28} />
+        Back to the wall
       </Link>
       <h1>Settings</h1>
     </header>

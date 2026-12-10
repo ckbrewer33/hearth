@@ -49,7 +49,7 @@ internal/<feature>/        one folder per feature: people, calendar, chores,
                            grocery, weather, photos, points (house points),
                            countdown (days to a vacation or birthday);
                            wall keeps which pages the wall's menu hides
-web/src/wall/              the wall's frame (2560×1440 stage, left menu) and its home page (clock, card grid)
+web/src/wall/              the wall's frame (2560×1440 stage, left menu, clock and weather) and its home page (card grid)
 web/src/settings/          the Settings page and its shared form styles
 web/src/features/<name>/   a feature's widget, settings section and data hooks
 web/src/theme/             themes and wallpapers as data, applied as CSS variables

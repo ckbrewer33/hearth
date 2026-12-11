@@ -2,6 +2,17 @@ import { useEffect, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { send, useApi } from '../../lib/useApi';
 
+/**
+ * The release a build came from, as plain x.x.x, for showing to people:
+ * "v1.0.0" and the builds made after it ("v1.0.0-3-gabc1234", "v1.0.0-dirty")
+ * all show as 1.0.0. Only for display: the wall and the updater go by the full
+ * build name. `make dev` builds aren't stamped with a release.
+ */
+export function releaseNumber(build: string | undefined) {
+  if (!build) return '';
+  return /^v(\d+\.\d+\.\d+)/.exec(build)?.[1] ?? 'development build';
+}
+
 /** Matches Status in internal/update/update.go. */
 export type UpdateStatus = {
   version: string;

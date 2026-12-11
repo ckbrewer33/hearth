@@ -14,6 +14,7 @@ import { PhotosSettings } from '../features/photos/PhotosSettings';
 import { PointsSettings } from '../features/points/PointsSettings';
 import { ThemeSettings } from '../theme/ThemeSettings';
 import { UpdateSettings } from '../features/update/UpdateSettings';
+import { releaseNumber } from '../features/update/useUpdate';
 import { WeatherSettings } from '../features/weather/WeatherSettings';
 import { MenuSettings } from '../wall/MenuSettings';
 import './settings.css';
@@ -44,7 +45,8 @@ export function SettingsPage() {
   const navigate = useNavigate();
   // Checked every 30 seconds, so a page left open locks itself when the session ends.
   const auth = useAuth(30_000);
-  const version = useApi<{ version: string }>('/api/version').data?.version;
+  // The full build name; the corner shows just its release number.
+  const build = useApi<{ version: string }>('/api/version').data?.version;
   // Slides in from the side of the tab that was tapped, like the wall's pages (settings.css).
   const entrance = usePageEntrance(SECTIONS.map((s) => `/settings/${s.id}`));
   const current = SECTIONS.find((s) => s.id === section);
@@ -100,7 +102,7 @@ export function SettingsPage() {
       <main className="page-body page-section" key={entrance.key} {...entrance.props}>
         {current.page()}
       </main>
-      {version && <p className="page-version">Hearth {version}</p>}
+      {build && <p className="page-version">Hearth {releaseNumber(build)}</p>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useUpdate } from './useUpdate';
+import { releaseNumber, useUpdate } from './useUpdate';
 
 /** Settings → Updates: which version is running, and getting the newest one onto the wall. */
 export function UpdateSettings() {
@@ -7,7 +7,7 @@ export function UpdateSettings() {
   return (
     <section className="panel">
       <h2>Updates</h2>
-      {status && <p>This is Hearth <strong>{status.version}</strong>.</p>}
+      {status && <p>This is Hearth <strong>{releaseNumber(status.version)}</strong>.</p>}
       {error && <p className="form-error">{error}</p>}
 
       {status && !status.enabled && <p className="hint">{status.disabled}</p>}
@@ -16,19 +16,20 @@ export function UpdateSettings() {
         <>
           {status.failing && (
             <p className="form-error">
-              Hearth {status.failing} wouldn't start, so {status.version} is still running. Tonight's update skips it;
-              "Update now" tries again.
+              Hearth {releaseNumber(status.failing)} wouldn't start, so {releaseNumber(status.version)} is still
+              running. Tonight's update skips it; "Update now" tries again.
             </p>
           )}
           {status.error && !error && <p className="form-error">{status.error}</p>}
 
           {restarting || status.installing ? (
             <p>
-              Installing {restarting ?? status.latest}. Hearth restarts in a moment, and this page reloads by itself.
+              Installing {releaseNumber(restarting ?? status.latest)}. Hearth restarts in a moment, and this page
+              reloads by itself.
             </p>
           ) : status.available ? (
             <p>
-              Hearth <strong>{status.latest}</strong> is available.{' '}
+              Hearth <strong>{releaseNumber(status.latest)}</strong> is available.{' '}
               {status.notesUrl && (
                 <a href={status.notesUrl} target="_blank" rel="noreferrer">
                   What's new

@@ -5,6 +5,7 @@ import { PinDialog } from '../features/auth/PinPad';
 import { fetchAuthStatus, unlock } from '../features/auth/useAuth';
 import { WeatherWidget } from '../features/weather/WeatherWidget';
 import { useWeather } from '../features/weather/useWeather';
+import { usePageEntrance } from '../lib/usePageEntrance';
 import { Clock } from './Clock';
 import { useWallMenu } from './useWallMenu';
 import './wall.css';
@@ -45,6 +46,8 @@ export function Wall() {
   const settings = useSettingsButton();
   // Checked every minute, so hiding a page from a phone reaches the wall soon after.
   const { hidden } = useWallMenu(60_000);
+  // Slides in from the side of the menu that was tapped (wall.css).
+  const entrance = usePageEntrance(PAGES.map((page) => page.path));
 
   return (
     <div className="wall-viewport">
@@ -70,7 +73,7 @@ export function Wall() {
           </button>
         </nav>
         <WallHeader />
-        <div className="wall-page">
+        <div className="wall-page" key={entrance.key} {...entrance.props}>
           <Outlet />
         </div>
       </div>

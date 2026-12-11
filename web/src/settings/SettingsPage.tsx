@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { PinPad } from '../features/auth/PinPad';
 import { lock, useAuth } from '../features/auth/useAuth';
 import { useApi } from '../lib/useApi';
+import { usePageEntrance } from '../lib/usePageEntrance';
 import { CalendarSettings } from '../features/calendar/CalendarSettings';
 import { ChoresSettings } from '../features/chores/ChoresSettings';
 import { CountdownSettings } from '../features/countdown/CountdownSettings';
@@ -44,6 +45,8 @@ export function SettingsPage() {
   // Checked every 30 seconds, so a page left open locks itself when the session ends.
   const auth = useAuth(30_000);
   const version = useApi<{ version: string }>('/api/version').data?.version;
+  // Slides in from the side of the tab that was tapped, like the wall's pages (settings.css).
+  const entrance = usePageEntrance(SECTIONS.map((s) => `/settings/${s.id}`));
   const current = SECTIONS.find((s) => s.id === section);
   if (!current) return <Navigate to={`/settings/${SECTIONS[0].id}`} replace />;
 
@@ -94,7 +97,9 @@ export function SettingsPage() {
           </NavLink>
         ))}
       </nav>
-      <main className="page-body">{current.page()}</main>
+      <main className="page-body page-section" key={entrance.key} {...entrance.props}>
+        {current.page()}
+      </main>
       {version && <p className="page-version">Hearth {version}</p>}
     </div>
   );

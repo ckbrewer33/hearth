@@ -17,7 +17,9 @@
  * over a wallpaper (--wallpaper, picked in Settings → Theme). Only top-level
  * surfaces get the blur: one inside another can't see through its parent,
  * and every blur costs the Pi. Things inside a card use --surface-raised, a
- * see-through tint.
+ * see-through tint. A new kind of glass on a page also goes in the page
+ * entrance's lists (wall/wall.css, settings/settings.css), or it loses its
+ * blur while the page opens.
  *
  * Never add `transition` on colours: a theme swap changes the variables
  * underneath, and animating that can leave elements stuck on the old colour.
@@ -87,6 +89,13 @@ select {
 svg.icon {
   flex: none;
   pointer-events: none;
+}
+
+/* How a page's contents appear as it opens (wall/wall.css, settings/settings.css). */
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ---- wall cards (shared by every widget) ---- */

@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, useNavigate, useParams } from 'react-router';
 import { Icon } from '../components/Icon';
 import { PinPad } from '../features/auth/PinPad';
 import { lock, useAuth } from '../features/auth/useAuth';
+import { useApi } from '../lib/useApi';
 import { CalendarSettings } from '../features/calendar/CalendarSettings';
 import { ChoresSettings } from '../features/chores/ChoresSettings';
 import { CountdownSettings } from '../features/countdown/CountdownSettings';
@@ -42,6 +43,7 @@ export function SettingsPage() {
   const navigate = useNavigate();
   // Checked every 30 seconds, so a page left open locks itself when the session ends.
   const auth = useAuth(30_000);
+  const version = useApi<{ version: string }>('/api/version').data?.version;
   const current = SECTIONS.find((s) => s.id === section);
   if (!current) return <Navigate to={`/settings/${SECTIONS[0].id}`} replace />;
 
@@ -93,6 +95,7 @@ export function SettingsPage() {
         ))}
       </nav>
       <main className="page-body">{current.page()}</main>
+      {version && <p className="page-version">Hearth {version}</p>}
     </div>
   );
 }

@@ -458,3 +458,13 @@ details.panel:not([open]) {
   background: var(--surface);
   color: var(--on-surface);
 }
+
+/* Which Hearth this is, out of the way in the corner. */
+.page-version {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  margin: 0;
+  color: var(--on-bg-muted);
+  font-size: 13px;
+}

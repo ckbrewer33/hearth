@@ -23,10 +23,3 @@ export function useGoogle() {
   };
 }
 
-/**
- * Google only finishes a sign-in in a browser on the Hearth machine itself
- * (see internal/google). This is true when this page was opened that way.
- */
-export function onHearthMachine(): boolean {
-  return ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-}

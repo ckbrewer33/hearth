@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
+import { Keyboard } from './components/Keyboard';
 import { CalendarPage } from './features/calendar/CalendarPage';
 import { ChoresPage } from './features/chores/ChoresPage';
 import { CountdownPage } from './features/countdown/CountdownPage';
@@ -31,6 +32,7 @@ export function App() {
         </Route>
         <Route path="/settings/:section?" element={<SettingsPage />} />
       </Routes>
+      <Keyboard />
     </BrowserRouter>
   );
 }

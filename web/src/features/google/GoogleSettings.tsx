@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ConfirmButton } from '../../settings/ConfirmButton';
-import { onHearthMachine, useGoogle } from './useGoogle';
+import { onHearthMachine } from '../../lib/hearthMachine';
+import { useGoogle } from './useGoogle';
 
 /**
  * Connecting a Google account, for the calendar.

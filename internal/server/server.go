@@ -44,12 +44,13 @@ var openToEveryone = map[string]bool{
 	"DELETE /api/grocery/done":       true, // clear the ticked ones
 	// Parents add and take away points from the wall. Open for now, so it's one tap;
 	// kids could give themselves points, so this is meant to tighten later.
-	"POST /api/points/{id}": true,
-	"POST /api/photos":      true, // add photos from the wall's Photos page; removing them stays with parents
-	"POST /api/drawing":     true, // draw; removing drawings stays with parents
-	"PUT /api/drawing/{id}": true,
-	"POST /api/auth/unlock": true,
-	"POST /api/auth/lock":   true,
+	"POST /api/points/{id}":    true,
+	"POST /api/photos":         true, // add photos from the wall's Photos page; removing them stays with parents
+	"POST /api/drawing":        true, // draw, carry on with a drawing, delete one
+	"PUT /api/drawing/{id}":    true,
+	"DELETE /api/drawing/{id}": true,
+	"POST /api/auth/unlock":    true,
+	"POST /api/auth/lock":      true,
 }
 
 // Pages that change things even though they're GETs.

@@ -1,7 +1,8 @@
 // Package drawing keeps the pictures made on the wall's Draw page.
 //
-// Each drawing is one flat PNG file. Anyone at the wall may make one or carry
-// on with one (kids have no PIN), so uploads are checked and capped here.
+// Each drawing is one flat PNG file. Anyone at the wall may make one, carry
+// on with one or delete one (kids have no PIN), so uploads are checked and
+// capped here.
 //
 // API:
 //

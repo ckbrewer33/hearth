@@ -1,10 +1,6 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, type CSSProperties, type PointerEvent } from 'react';
 import { Icon, type IconName } from '../../components/Icon';
-import { errorMessage } from '../../lib/api';
 import { ConfirmButton } from '../../settings/ConfirmButton';
-import { PinDialog } from '../auth/PinPad';
-import { fetchAuthStatus, lock, unlock } from '../auth/useAuth';
 import { HIGHLIGHTER_ALPHA, PAPER_HEIGHT, PAPER_WIDTH, type Pen } from './board';
 import { drawingDate, useDrawingBoard, useDrawings, type Drawing } from './useDrawing';
 import './drawing.css';
@@ -155,7 +151,7 @@ export function DrawingPage() {
   );
 }
 
-/** Every drawing: anyone can open one to carry on with it, and parents can delete one. */
+/** Every drawing: anyone can open one to carry on with it, or delete it. */
 function Gallery({
   error: openError,
   onPick,
@@ -168,10 +164,7 @@ function Gallery({
   onDeleted: (id: number) => void;
 }) {
   const { drawings, error, remove } = useDrawings(15_000);
-  const deletion = useParentalDelete(async (d) => {
-    if (await remove(d.id)) onDeleted(d.id);
-  });
-  const problem = deletion.error || openError || error;
+  const problem = openError || error;
 
   return (
     <div className="card drawing-gallery">
@@ -207,63 +200,15 @@ function Gallery({
               }
               confirmLabel="Delete it?"
               ariaLabel={`Delete the drawing from ${drawingDate(d)}`}
-              onConfirm={() => deletion.start(d)}
+              onConfirm={async () => {
+                if (await remove(d.id)) onDeleted(d.id);
+              }}
             />
           </li>
         ))}
       </ul>
-      {/* Drawn on the page itself, not in here: the wall's scaled stage would shrink and misplace it (Wall.tsx). */}
-      {deletion.asking &&
-        createPortal(
-          <PinDialog
-            title="Deleting is for parents"
-            hint="Enter your PIN to delete this drawing."
-            onSubmit={deletion.tryPin}
-            onCancel={deletion.cancel}
-          />,
-          document.body,
-        )}
     </div>
   );
-}
-
-/** Deletes straight away if this browser is unlocked (or no parent has a PIN), and otherwise asks for a PIN first. */
-function useParentalDelete(remove: (drawing: Drawing) => Promise<void>) {
-  const [asking, setAsking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  /** The drawing the PIN is for, or null once it's cancelled. */
-  const wanted = useRef<Drawing | null>(null);
-
-  return {
-    asking,
-    error,
-    async start(drawing: Drawing) {
-      setError(null);
-      try {
-        if ((await fetchAuthStatus()).unlocked) return await remove(drawing);
-        wanted.current = drawing;
-        setAsking(true);
-      } catch (err) {
-        setError(errorMessage(err));
-      }
-    },
-    async tryPin(pin: string) {
-      const message = await unlock(pin);
-      if (message) return message;
-      setAsking(false);
-      // The PIN was for this one deletion, so lock again whatever happens, but only once it's finished.
-      try {
-        if (wanted.current) await remove(wanted.current);
-      } finally {
-        lock();
-      }
-      return null;
-    },
-    cancel() {
-      wanted.current = null; // the PIN may be on its way already
-      setAsking(false);
-    },
-  };
 }
 
 /** Where on the paper pointer events are, as x, y, x, y..., however the wall has been scaled to fit the window. */

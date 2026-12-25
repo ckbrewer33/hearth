@@ -2,14 +2,14 @@ import { ConfirmButton } from '../../settings/ConfirmButton';
 import { drawingDate, useDrawings } from './useDrawing';
 import './drawing.css';
 
-/** Every drawing, for parents to remove. Drawings are made on the wall's Draw page. */
+/** Every drawing, to look through and tidy up. Drawings are made on the wall's Draw page. */
 export function DrawingSettings() {
   const { drawings, error, remove } = useDrawings();
 
   return (
     <section className="panel">
       <h2>Drawings {drawings && `(${drawings.length})`}</h2>
-      <p className="hint">Anyone can draw on the wall's Draw page, and carry on with any drawing. Only parents can remove one.</p>
+      <p className="hint">Anyone can draw on the wall's Draw page, carry on with any drawing, or delete one from the gallery there.</p>
       {error && <p className="form-error">{error}</p>}
       {drawings?.length === 0 && <p className="hint">No drawings yet.</p>}
       <ul className="photo-grid">

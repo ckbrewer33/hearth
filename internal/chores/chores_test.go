@@ -174,6 +174,23 @@ func TestDefaultDateIsToday(t *testing.T) {
 	}
 }
 
+func TestTicksStartFreshAtMidnight(t *testing.T) {
+	conn := apitest.Open(t)
+	p := people.New(conn)
+	m := New(conn, p)
+	m.now = func() time.Time { return time.Date(2026, 12, 4, 23, 59, 0, 0, time.Local) }
+	api := apitest.Serve(t, conn, p, m)
+	apitest.Expect(t, api, 201, "POST", "/api/people", `{"name":"Avery","color":"#2fa36b"}`)
+	apitest.Expect(t, api, 201, "POST", "/api/chores", `{"people":[1],"title":"Feed the cat","repeat":"daily"}`)
+
+	tick(t, api, 204, 1, 1, "", true) // no date: today
+	expectDay(t, api, "", "Avery: [x] Feed the cat")
+
+	m.now = func() time.Time { return time.Date(2026, 12, 5, 0, 0, 0, 0, time.Local) }
+	expectDay(t, api, "", "Avery: [ ] Feed the cat")
+	expectDay(t, api, "2026-12-04", "Avery: [x] Feed the cat")
+}
+
 func TestRemovingAPerson(t *testing.T) {
 	api := setup(t)
 	apitest.Expect(t, api, 201, "POST", "/api/chores", `{"people":[1],"title":"Feed the cat","repeat":"daily"}`)

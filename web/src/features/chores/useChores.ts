@@ -29,6 +29,11 @@ export type PersonDay = {
   chores: { id: number; title: string; done: boolean; turns?: boolean }[];
 };
 
+/** They had something to do that day, and it's all ticked. */
+export function allDone({ chores }: PersonDay): boolean {
+  return chores.length > 0 && chores.every((c) => c.done);
+}
+
 /** Today's chores for the wall, re-read every 30 seconds. */
 export function useChoresToday() {
   const today = useToday();

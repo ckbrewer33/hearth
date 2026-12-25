@@ -76,3 +76,12 @@
 body:has(.keyboard) .page {
   padding-bottom: 544px;
 }
+
+/* The wall never scrolls, so it gets the keyboard's height below it: then a field low down can come up too. */
+body:has(.keyboard) .wall-viewport::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 1px;
+  height: 480px;
+}

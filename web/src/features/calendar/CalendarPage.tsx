@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Icon } from '../../components/Icon';
-import { localDate, useToday } from '../../lib/dates';
+import { addDays, localDate, parseDate as parse, useToday } from '../../lib/dates';
 import { usePeople, type Person } from '../people/usePeople';
 import { isOver, timeLabel, useNow } from './CalendarWidget';
 import { useCalendarRange, type CalendarDay, type CalendarEvent } from './useCalendar';
@@ -164,17 +164,6 @@ function squareLabel(event: CalendarEvent) {
 }
 
 // ---- dates, as YYYY-MM-DD strings ----
-
-/** Noon, so adding days never trips over a daylight-saving change. */
-function parse(iso: string) {
-  return new Date(iso + 'T12:00:00');
-}
-
-function addDays(iso: string, n: number) {
-  const d = parse(iso);
-  d.setDate(d.getDate() + n);
-  return localDate(d);
-}
 
 function addMonths(iso: string, n: number) {
   const d = parse(iso.slice(0, 8) + '01'); // the 1st, so Jan 31 + 1 month isn't March

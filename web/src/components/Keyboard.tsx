@@ -22,7 +22,7 @@ export function Keyboard() {
     if (!field) return;
     setLayer('letters');
     setShift(capitalDue(field));
-    // Keep the field above the keyboard (Settings scrolls; the wall's fields sit high).
+    // Keep the field above the keyboard. Settings scrolls; the wall can while the keyboard shows (keyboard.css).
     if (field.getBoundingClientRect().bottom > window.innerHeight - KEYBOARD_HEIGHT) {
       field.scrollIntoView({ block: 'center' });
     }
@@ -95,6 +95,9 @@ export function Keyboard() {
 /** Height of the keyboard in px; keep in step with keyboard.css. */
 const KEYBOARD_HEIGHT = 480;
 
+/** How long after a field loses the focus the keyboard hides: longer than the end of a tap takes. */
+const HIDE_DELAY_MS = 150;
+
 type Layer = 'letters' | 'symbols';
 
 const ROWS: Record<Layer, string[][]> = {
@@ -118,11 +121,22 @@ function useFocusedField(): Field | null {
 
   useEffect(() => {
     if (!onHearthMachine() || !matchMedia('(any-pointer: coarse)').matches) return;
-    const onFocusIn = (e: FocusEvent) => setField(isTextField(e.target) ? e.target : null);
-    const onFocusOut = () => setField(null);
+    let leaving: number | undefined;
+    const onFocusIn = (e: FocusEvent) => {
+      if (!isTextField(e.target)) return;
+      clearTimeout(leaving);
+      setField(e.target);
+    };
+    // Hiding the keyboard moves the page back down. The focus goes a few
+    // milliseconds before a tap's click, so wait, or the click would miss.
+    const onFocusOut = () => {
+      clearTimeout(leaving);
+      leaving = window.setTimeout(() => setField(null), HIDE_DELAY_MS);
+    };
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
     return () => {
+      clearTimeout(leaving);
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
     };

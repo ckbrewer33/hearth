@@ -1,0 +1,239 @@
+/* The menu plan on the left, the grocery list on the right. */
+.meals-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* Seven equal days share whatever height there is. At 1440px that's just enough
+   for five lines (a title and two rows of sides), so spacing here is tight. */
+.meals-page > .meals-plan {
+  display: grid;
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+  padding: 20px 28px 22px;
+}
+
+.meals-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.meals-header h1 {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.meals-header p {
+  margin: 0;
+}
+
+.meals-header h1 + p {
+  color: var(--on-surface-muted);
+}
+
+.meals-message {
+  flex: 1;
+  min-width: 0;
+  padding-left: 16px;
+  font-size: var(--text-small);
+  line-height: 1.15;
+}
+
+.meals-button {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  padding: 0 28px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+}
+
+.meals-button[aria-label] {
+  padding: 0;
+}
+
+.meals-button:disabled {
+  opacity: 0.4;
+}
+
+.meals-edit {
+  min-width: 140px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.meals-day {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0; /* a fieldset won't shrink below its contents otherwise */
+  min-height: 0;
+  height: 100%; /* nor stretch to its row by itself */
+  margin: 0;
+  padding: 0 20px 3px;
+  border: 3px solid var(--on-surface-muted);
+  border-radius: calc(var(--radius-sm) * 0.6);
+}
+
+.meals-day legend {
+  padding: 0 12px;
+  color: var(--on-surface-muted);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meals-day small {
+  margin-left: 6px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.meals-day.is-today {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.meals-day.is-today legend {
+  color: var(--accent-text);
+}
+
+/* ---- a day's dinner ---- */
+
+.meals-dinner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  text-decoration: none;
+}
+
+.meals-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 34px;
+  font-weight: 650;
+  line-height: 38px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+/* With no sides there's room for a long one to wrap. */
+.meals-title:only-child {
+  -webkit-line-clamp: 2;
+}
+
+.meals-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  justify-content: center;
+  column-gap: 72px;
+  font-size: 24px;
+  line-height: 28px;
+  text-align: left;
+}
+
+.meals-sides span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meals-sides span::before {
+  content: '•';
+  margin-right: 12px;
+}
+
+.is-crossed .meals-dinner {
+  color: var(--on-surface-muted);
+}
+
+/* One stroke of the pen, corner to corner: a gradient towards the bottom right
+   has its middle on the line between the other two corners, whatever the shape. */
+.is-crossed .meals-dinner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(100% + 72px, 380px); /* long enough to slant like a pen stroke, even over a short word */
+  translate: -50% 0;
+  background: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 2.5px),
+    var(--on-surface) calc(50% - 1.5px),
+    var(--on-surface) calc(50% + 1.5px),
+    transparent calc(50% + 2.5px)
+  );
+}
+
+/* ---- editing ---- */
+
+.meals-field {
+  position: relative;
+  flex: 1;
+}
+
+.meals-field textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 2px 16px;
+  border: 0;
+  border-radius: calc(var(--radius-sm) * 0.4);
+  background: var(--surface-raised);
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 24px;
+  line-height: 30px;
+  resize: none;
+  user-select: text;
+}
+
+.meals-field textarea::placeholder {
+  color: var(--on-surface-muted);
+}
+
+/* Small enough that five lines show in every box at once; full size while it's typed in. */
+.meals-field textarea.is-long:not(:focus) {
+  font-size: 17px;
+  line-height: 19px;
+}
+
+/* The day being typed in opens over the next one, so all five lines show; Sunday opens upwards. */
+.meals-field textarea:focus {
+  z-index: 1;
+  height: max(100%, 160px);
+  outline: 3px solid var(--accent);
+  background: var(--surface);
+}
+
+.meals-day:last-child textarea:focus {
+  top: auto;
+  bottom: 0;
+}
+
+.is-crossed textarea {
+  color: var(--on-surface-muted);
+  text-decoration: line-through;
+}
+
+.meals-day .meals-button {
+  min-width: 168px;
+}

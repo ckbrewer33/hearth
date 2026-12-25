@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, errorMessage } from '../../lib/api';
-import { send, useApi } from '../../lib/useApi';
+import { useApi } from '../../lib/useApi';
 import { beforeReload } from '../../lib/useAutoReload';
 import { Board } from './board';
-import { allSaved, dropSave, queueSave, SAVE_EVENT, saveOnExit, saveProblem, savesFor } from './saves';
+import { allSaved, deleteDrawing, dropSave, isDeleted, queueSave, SAVE_EVENT, saveOnExit, saveProblem, savesFor } from './saves';
 
 /** Matches Drawing in internal/drawing/drawing.go. */
 export type Drawing = {
@@ -18,7 +18,8 @@ const SAVE_MS = 1500;
 
 /** Every drawing, most recently changed first. */
 export function useDrawings(refreshMs: number | null = null) {
-  const { data, error, reload, run } = useApi<Drawing[]>('/api/drawing', refreshMs);
+  const { data, error, reload } = useApi<Drawing[]>('/api/drawing', refreshMs);
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
   // The gallery can open while its newest drawing is still being saved.
   useEffect(() => {
@@ -26,7 +27,20 @@ export function useDrawings(refreshMs: number | null = null) {
     return () => window.removeEventListener(SAVE_EVENT, reload);
   }, [reload]);
 
-  return { drawings: data, error, remove: (id: number) => run(`/api/drawing/${id}`, send('DELETE')) };
+  /** Resolves to false (and shows the error) if it failed. */
+  async function remove(id: number): Promise<boolean> {
+    setRemoveError(null);
+    try {
+      await deleteDrawing(id);
+    } catch (err) {
+      setRemoveError(errorMessage(err));
+      return false;
+    }
+    await reload();
+    return true;
+  }
+
+  return { drawings: data, error: removeError ?? error, remove };
 }
 
 /** The date under a drawing: when it was last drawn on. */
@@ -120,6 +134,10 @@ export function useDrawingBoard() {
     openError,
     putAway,
     startNew: () => show(null, null),
+    /** After a drawing is deleted: if it was the one on the board, starts a new one. */
+    onDeleted(id: number) {
+      if (save.current.id === id) show(null, null);
+    },
     /** Shows a saved drawing, to carry on with. Resolves to false if it didn't open. */
     async open(drawing: Drawing): Promise<boolean> {
       const turn = ++opening.current;
@@ -128,6 +146,7 @@ export function useDrawingBoard() {
         // If this one is still being saved, the newest picture is here, not on the server.
         const picture = await createImageBitmap(await (savesFor(drawing.id).picture ?? download(drawing.url)));
         if (turn !== opening.current) return false;
+        if (isDeleted(drawing.id)) throw new ApiError(404, GONE);
         show(picture, drawing.id);
         return true;
       } catch (err) {
@@ -143,8 +162,10 @@ export function useDrawingBoard() {
   };
 }
 
+const GONE = 'That drawing is gone';
+
 async function download(url: string): Promise<Blob> {
   const res = await fetch(url);
-  if (!res.ok) throw new ApiError(res.status, res.status === 404 ? 'That drawing is gone' : "Couldn't open that drawing");
+  if (!res.ok) throw new ApiError(res.status, res.status === 404 ? GONE : "Couldn't open that drawing");
   return res.blob();
 }

@@ -142,13 +142,24 @@
   list-style: none;
 }
 
-.drawing-gallery li button {
-  display: flex;
-  flex-direction: column;
+/* The picture on top, its date and Delete below. */
+.drawing-gallery li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 184px;
+  align-items: center;
   gap: 12px;
-  width: 100%;
   color: var(--on-surface-muted);
   font-size: var(--text-small);
+}
+
+.drawing-open {
+  display: flex;
+  grid-column: 1 / -1;
+}
+
+.drawing-gallery .btn {
+  gap: 10px;
+  padding: 0;
 }
 
 .drawing-gallery img {

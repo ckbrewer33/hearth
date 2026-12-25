@@ -43,11 +43,36 @@ export function queueSave(save: Save, picture: Promise<Blob>) {
 /** Undone back to blank paper: a drawing the server never got doesn't need making. False if it's too late for that. */
 export function dropSave(save: Save): boolean {
   if (save.id !== null || save.sending) return false;
+  drop(save);
+  return true;
+}
+
+function drop(save: Save) {
   save.picture = null;
   save.problem = null;
   announce();
-  return true;
 }
+
+/** Drawings deleted here, or about to be. The server never gives their ids to another. */
+const deleted = new Set<number>();
+export const isDeleted = (id: number) => deleted.has(id);
+
+/** Deletes a drawing for good: a save still under way here won't bring it back. Throws if it couldn't. */
+export async function deleteDrawing(id: number) {
+  deleted.add(id); // first, so a save that finds it gone knows why
+  try {
+    await api(`/api/drawing/${id}`, { method: 'DELETE' });
+  } catch (err) {
+    // Already deleted from another screen is as good as deleted.
+    if (!isGone(err)) {
+      deleted.delete(id);
+      throw err;
+    }
+  }
+  for (const save of unsaved) if (save.id === id) drop(save);
+}
+
+const isGone = (err: unknown) => err instanceof ApiError && err.status === 404;
 
 export const allSaved = () => Promise.all([...unsaved].map((save) => save.done));
 beforeReload.add(allSaved);
@@ -61,11 +86,11 @@ async function run(save: Save) {
     const picture = save.picture;
     save.sending = true;
     try {
-      save.id = (await upload(save.id, await picture)).id;
+      save.id = (await upload(save.id, await picture))?.id ?? save.id;
       save.problem = null;
       if (save.picture === picture) save.picture = null;
     } catch (err) {
-      save.problem = errorMessage(err);
+      save.problem = save.picture && errorMessage(err); // no picture: it was deleted meanwhile
     }
     save.sending = false;
     announce();
@@ -74,13 +99,15 @@ async function run(save: Save) {
   unsaved.delete(save);
 }
 
-async function upload(id: number | null, body: Blob): Promise<Drawing> {
+/** Null if the drawing was deleted here, so there's nothing to save. */
+async function upload(id: number | null, body: Blob): Promise<Drawing | null> {
   if (id !== null) {
     try {
       return await api<Drawing>(`/api/drawing/${id}`, { method: 'PUT', body });
     } catch (err) {
-      // A parent deleted it meanwhile: keep the work, as a new drawing.
-      if (!(err instanceof ApiError && err.status === 404)) throw err;
+      if (!isGone(err)) throw err;
+      if (deleted.has(id)) return null;
+      // Deleted from another screen meanwhile: keep the work, as a new drawing.
     }
   }
   return api<Drawing>('/api/drawing', { method: 'POST', body });

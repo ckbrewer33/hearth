@@ -7,10 +7,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 export function ConfirmButton({
   label,
   confirmLabel,
+  ariaLabel,
   onConfirm,
 }: {
   label: ReactNode;
   confirmLabel: string;
+  /** Read aloud instead of the label, where that doesn't say what it acts on. */
+  ariaLabel?: string;
   onConfirm: () => unknown;
 }) {
   const [armed, setArmed] = useState(false);
@@ -25,6 +28,7 @@ export function ConfirmButton({
   return (
     <button
       type="button"
+      aria-label={ariaLabel && (armed ? `${confirmLabel} ${ariaLabel}` : ariaLabel)}
       className={armed ? 'btn btn-danger' : 'btn'}
       onClick={() => {
         if (armed) {

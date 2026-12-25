@@ -40,6 +40,7 @@ export function ChoresSettings() {
 
       <section className="panel">
         <h2>All chores</h2>
+        <p className="hint">Chores start fresh every day at midnight. A one-off chore stays until it's done.</p>
         {error && <p className="form-error">{error}</p>}
         {chores?.length === 0 && <p className="hint">No chores yet.</p>}
         <ul className="rows">

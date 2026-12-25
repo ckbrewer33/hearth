@@ -1,13 +1,16 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Icon } from '../../components/Icon';
-import type { PersonDay } from './useChores';
+import { AllDone } from './AllDone';
+import { Confetti } from './Confetti';
+import { useCelebration } from './useCelebration';
+import { allDone, type PersonDay } from './useChores';
 import './chores.css';
 
 type Props = {
   days: PersonDay[] | null;
   error: string | null;
-  onToggle: (choreId: number, personId: number, done: boolean) => void;
+  onToggle: (choreId: number, personId: number, done: boolean) => Promise<boolean>;
 };
 
 /**
@@ -16,6 +19,7 @@ type Props = {
  * again to undo). The arrows mark a chore that's this person's turn today.
  */
 export function ChoresWidget({ days, error, onToggle }: Props) {
+  const { toggle, burst, endBurst } = useCelebration(days, onToggle);
   // Only people with chores today get a page (parents usually have none).
   const busy = days?.filter((d) => d.chores.length > 0) ?? [];
   const scroller = useRef<HTMLDivElement>(null);
@@ -58,14 +62,21 @@ export function ChoresWidget({ days, error, onToggle }: Props) {
         className="chores-pages"
         onScroll={(e) => setShown(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
       >
-        {busy.map(({ person, chores }) => {
+        {busy.map((day) => {
+          const { person, chores } = day;
+          const finished = allDone(day);
           const done = chores.filter((c) => c.done).length;
           return (
-            <section key={person.id} className="chores-person" aria-label={`${person.name}'s chores`}>
+            <section
+              key={person.id}
+              className={finished ? 'chores-person is-all-done' : 'chores-person'}
+              style={{ '--person': person.color } as CSSProperties}
+              aria-label={`${person.name}'s chores`}
+            >
               <header>
                 <Avatar name={person.name} color={person.color} />
                 <span className="chores-name">{person.name}</span>
-                <span className="card-meta">{done === chores.length ? 'All done!' : `${done} of ${chores.length}`}</span>
+                <span className="card-meta">{done} of {chores.length}</span>
               </header>
               <ul>
                 {chores.map((chore) => (
@@ -73,7 +84,7 @@ export function ChoresWidget({ days, error, onToggle }: Props) {
                     <button
                       className={chore.done ? 'chore is-done' : 'chore'}
                       aria-pressed={chore.done}
-                      onClick={() => onToggle(chore.id, person.id, !chore.done)}
+                      onClick={() => toggle(chore.id, person.id, !chore.done)}
                     >
                       <span className="chore-check">{chore.done && <Icon name="check" size={28} />}</span>
                       <span className="chore-title">{chore.title}</span>
@@ -86,6 +97,8 @@ export function ChoresWidget({ days, error, onToggle }: Props) {
                   </li>
                 ))}
               </ul>
+              {finished && <AllDone name={person.name} />}
+              {burst?.personId === person.id && <Confetti key={burst.id} onEnd={endBurst} />}
             </section>
           );
         })}

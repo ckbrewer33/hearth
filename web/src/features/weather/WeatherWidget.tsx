@@ -22,8 +22,10 @@ export function WeatherWidget({ forecast, error }: { forecast: Forecast | null; 
         <div>
           <div className="weather-temp">{now.temp}°</div>
           <div className="weather-summary">
-            {now.summary} · H {today.high}° L {today.low}°{forecast.stale && ' · not updated recently'}
+            {now.summary} · H {today.high}° L {today.low}°
           </div>
+          {/* On its own line, so the quote beside it keeps its room. */}
+          {forecast.stale && <div className="weather-summary">Not updated recently</div>}
         </div>
       </div>
       <ol className="weather-days">

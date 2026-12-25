@@ -10,6 +10,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/auth"
 	"github.com/ckbrewer33/hearth/internal/calendar"
 	"github.com/ckbrewer33/hearth/internal/chores"
+	"github.com/ckbrewer33/hearth/internal/drawing"
 	"github.com/ckbrewer33/hearth/internal/google"
 	"github.com/ckbrewer33/hearth/internal/grocery"
 	"github.com/ckbrewer33/hearth/internal/module"
@@ -33,6 +34,7 @@ func wholeHearth(t *testing.T) http.Handler {
 		grocery.New(conn),
 		weather.New(store),
 		photos.New(conn, t.TempDir()),
+		drawing.New(conn, t.TempDir()),
 	}
 	if err := module.Migrate(conn, modules); err != nil {
 		t.Fatal(err)
@@ -121,6 +123,9 @@ func TestTheLock(t *testing.T) {
 	must(200, "DELETE", "/api/grocery/done", "", "")
 	must(204, "DELETE", "/api/grocery/items/2", "", "")
 	must(400, "POST", "/api/photos", "", "") // past the lock: refused only for not being an upload
+	must(400, "POST", "/api/drawing", "", "")
+	must(404, "PUT", "/api/drawing/1", "", "")
+	must(404, "DELETE", "/api/drawing/1", "", "")
 	for _, path := range []string{"/", "/settings/people", "/api/people", "/api/chores", "/api/chores/day", "/api/grocery/items", "/api/auth/status", "/api/google/status"} {
 		must(200, "GET", path, "", "")
 	}

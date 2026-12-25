@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { NavLink, Outlet, useMatch, useNavigate } from 'react-router';
 import { Icon, type IconName } from '../components/Icon';
 import { PinDialog } from '../features/auth/PinPad';
 import { fetchAuthStatus, unlock } from '../features/auth/useAuth';
+import { QuoteWidget } from '../features/quote/QuoteWidget';
+import { useQuote } from '../features/quote/useQuote';
 import { WeatherWidget } from '../features/weather/WeatherWidget';
 import { useWeather } from '../features/weather/useWeather';
 import { usePageEntrance } from '../lib/usePageEntrance';
@@ -33,12 +35,14 @@ export const PAGES: { id: string; path: string; label: string; icon: IconName }[
   { id: 'grocery', path: '/grocery', label: 'Grocery', icon: 'cart' },
   { id: 'points', path: '/points', label: 'Points', icon: 'hourglass' },
   { id: 'countdown', path: '/countdown', label: 'Countdown', icon: 'flag' },
+  { id: 'drawing', path: '/drawing', label: 'Draw', icon: 'pencil' },
   { id: 'theme', path: '/theme', label: 'Theme', icon: 'palette' },
 ];
 
 /**
  * The frame every wall page shares: the scaled stage, the menu down the left
- * and the clock and weather across the top. The page itself appears where
+ * and the clock and weather across the top (with today's quote between them on
+ * the home page). The page itself appears where
  * <Outlet /> is (Vue: a layout with its own <router-view>).
  */
 export function Wall() {
@@ -96,12 +100,21 @@ export function Wall() {
  */
 function WallHeader() {
   const weather = useWeather();
+  // useMatch is null unless the URL matches this path.
+  const home = useMatch('/');
   return (
     <header className="wall-header">
       <Clock />
+      {home && <TodaysQuote />}
       <WeatherWidget forecast={weather.data} error={weather.error} />
     </header>
   );
+}
+
+/** Its own component so the quote is only fetched while it's on screen, on the home page. */
+function TodaysQuote() {
+  const { quote } = useQuote();
+  return <QuoteWidget quote={quote} />;
 }
 
 /**

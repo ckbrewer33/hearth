@@ -30,6 +30,7 @@ const PATHS = {
       <circle cx="17" cy="19.5" r="1.5" />
     </>
   ),
+  meal: <path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 7s1 4 3 4" />,
   hourglass: <path d="M6 3h12M6 21h12M7.5 3v2.5C7.5 9 12 10 12 12s-4.5 3-4.5 6.5V21M16.5 3v2.5C16.5 9 12 10 12 12s4.5 3 4.5 6.5V21" />,
   palette: (
     <>

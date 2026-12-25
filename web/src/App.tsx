@@ -5,6 +5,7 @@ import { ChoresPage } from './features/chores/ChoresPage';
 import { CountdownPage } from './features/countdown/CountdownPage';
 import { DrawingPage } from './features/drawing/DrawingPage';
 import { GroceryPage } from './features/grocery/GroceryPage';
+import { MealsPage } from './features/meals/MealsPage';
 import { PhotosPage } from './features/photos/PhotosPage';
 import { PointsPage } from './features/points/PointsPage';
 import { useAutoReload } from './lib/useAutoReload';
@@ -27,6 +28,7 @@ export function App() {
           <Route path="chores" element={<ChoresPage />} />
           <Route path="photos" element={<PhotosPage />} />
           <Route path="grocery" element={<GroceryPage />} />
+          <Route path="meals" element={<MealsPage />} />
           <Route path="points" element={<PointsPage />} />
           <Route path="countdown" element={<CountdownPage />} />
           <Route path="drawing" element={<DrawingPage />} />

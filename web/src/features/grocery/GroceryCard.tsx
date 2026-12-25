@@ -3,7 +3,7 @@ import { Icon } from '../../components/Icon';
 import { useGroceryItems, type GroceryItem } from './useGroceryItems';
 import './grocery.css';
 
-export function GroceryCard() {
+export function GroceryCard({ title = 'Groceries' }: { title?: string }) {
   const { items, error, add, setDone, remove, clearDone } = useGroceryItems();
   const [draft, setDraft] = useState('');
 
@@ -21,7 +21,7 @@ export function GroceryCard() {
   return (
     <section className="card grocery">
       <header className="card-header">
-        <h2>Groceries</h2>
+        <h2>{title}</h2>
         {items && <span className="card-meta">{toGet} to get</span>}
       </header>
 

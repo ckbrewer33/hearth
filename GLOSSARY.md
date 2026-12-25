@@ -23,3 +23,18 @@ _Avoid_: Verse, saying, message
 **Today's quote**:
 The one quote shown on the home page for the whole day. Quotes take turns, so none repeats until all have been shown.
 _Avoid_: Verse of the day
+
+**Menu plan**:
+What's for dinner each day, a week at a time from Monday to Sunday. Everyone can see it; parents fill it in. The wall's own list of pages is the menu, not the menu plan.
+_Avoid_: Meal schedule, calendar
+
+**Meal**:
+One day's dinner on the menu plan: what it is, and any side dishes.
+_Avoid_: Recipe, dish
+
+**Crossed off**:
+A meal a parent has struck through on the menu plan, as with a pen. It never happens by itself, not even when the day has passed.
+_Avoid_: Done, eaten, deleted
+
+**Shopping list**:
+The grocery list, as it's called beside the menu plan. There is only one list.

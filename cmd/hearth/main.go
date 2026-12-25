@@ -37,6 +37,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/drawing"
 	"github.com/ckbrewer33/hearth/internal/google"
 	"github.com/ckbrewer33/hearth/internal/grocery"
+	"github.com/ckbrewer33/hearth/internal/meals"
 	"github.com/ckbrewer33/hearth/internal/module"
 	"github.com/ckbrewer33/hearth/internal/people"
 	"github.com/ckbrewer33/hearth/internal/photos"
@@ -131,6 +132,7 @@ func run() error {
 		calendar.New(conn, settingsStore, googleAccount, peopleModule),
 		chores.New(conn, peopleModule),
 		grocery.New(conn),
+		meals.New(conn),
 		points.New(conn, peopleModule),
 		countdown.New(conn),
 		quote.New(conn),

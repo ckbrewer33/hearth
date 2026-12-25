@@ -13,6 +13,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/drawing"
 	"github.com/ckbrewer33/hearth/internal/google"
 	"github.com/ckbrewer33/hearth/internal/grocery"
+	"github.com/ckbrewer33/hearth/internal/meals"
 	"github.com/ckbrewer33/hearth/internal/module"
 	"github.com/ckbrewer33/hearth/internal/people"
 	"github.com/ckbrewer33/hearth/internal/photos"
@@ -32,6 +33,7 @@ func wholeHearth(t *testing.T) http.Handler {
 		calendar.New(conn, store, g, family),
 		chores.New(conn, family),
 		grocery.New(conn),
+		meals.New(conn),
 		weather.New(store),
 		photos.New(conn, t.TempDir()),
 		drawing.New(conn, t.TempDir()),
@@ -90,6 +92,8 @@ func TestTheLock(t *testing.T) {
 		{"POST", "/api/chores", `{"title":"Trash","people":[2],"repeat":"daily"}`},
 		{"PUT", "/api/chores/1", `{"title":"Nothing","people":[2],"repeat":"daily"}`},
 		{"DELETE", "/api/chores/1", ``},
+		{"PATCH", "/api/meals/2026-12-24", `{"text":"Cake"}`},
+		{"PATCH", "/api/meals/2026-12-24", `{"crossedOff":true}`},
 		{"PATCH", "/api/photos/1", `{"caption":"x"}`},
 		{"DELETE", "/api/photos/1", ``},
 		{"PUT", "/api/weather/location", `{}`},
@@ -126,12 +130,13 @@ func TestTheLock(t *testing.T) {
 	must(400, "POST", "/api/drawing", "", "")
 	must(404, "PUT", "/api/drawing/1", "", "")
 	must(404, "DELETE", "/api/drawing/1", "", "")
-	for _, path := range []string{"/", "/settings/people", "/api/people", "/api/chores", "/api/chores/day", "/api/grocery/items", "/api/auth/status", "/api/google/status"} {
+	for _, path := range []string{"/", "/settings/people", "/api/people", "/api/chores", "/api/chores/day", "/api/grocery/items", "/api/meals?date=2026-12-24", "/api/auth/status", "/api/google/status"} {
 		must(200, "GET", path, "", "")
 	}
 
 	// A parent's session can change anything.
 	must(201, "POST", "/api/people", `{"name":"Sam","color":"#8a5cc7"}`, session)
+	must(200, "PATCH", "/api/meals/2026-12-24", `{"text":"Ham"}`, session)
 	must(204, "POST", "/api/auth/lock", "", session)
 	must(401, "POST", "/api/people", `{"name":"Jo","color":"#8a5cc7"}`, session)
 

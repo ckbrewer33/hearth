@@ -13,7 +13,18 @@ export function useToday(): string {
   return today;
 }
 
+/** A YYYY-MM-DD date at noon, so adding days never trips over a daylight-saving change. */
+export function parseDate(isoDate: string): Date {
+  return new Date(isoDate + 'T12:00:00');
+}
+
+export function addDays(isoDate: string, n: number): string {
+  const d = parseDate(isoDate);
+  d.setDate(d.getDate() + n);
+  return localDate(d);
+}
+
 /** "Mon", "Tue"... for a YYYY-MM-DD date. */
 export function weekdayShort(isoDate: string): string {
-  return new Date(isoDate + 'T12:00:00').toLocaleDateString([], { weekday: 'short' });
+  return parseDate(isoDate).toLocaleDateString([], { weekday: 'short' });
 }

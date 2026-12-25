@@ -33,6 +33,7 @@ export const PAGES: { id: string; path: string; label: string; icon: IconName }[
   { id: 'chores', path: '/chores', label: 'Chores', icon: 'chores' },
   { id: 'photos', path: '/photos', label: 'Photos', icon: 'photo' },
   { id: 'grocery', path: '/grocery', label: 'Grocery', icon: 'cart' },
+  { id: 'meals', path: '/meals', label: 'Meals', icon: 'meal' },
   { id: 'points', path: '/points', label: 'Points', icon: 'hourglass' },
   { id: 'countdown', path: '/countdown', label: 'Countdown', icon: 'flag' },
   { id: 'drawing', path: '/drawing', label: 'Draw', icon: 'pencil' },

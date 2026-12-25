@@ -25,8 +25,8 @@ export async function unlock(pin: string): Promise<string | null> {
 }
 
 /** Ends this browser's session. Settings stay locked until a PIN is entered again. */
-export function lock() {
-  void api('/api/auth/lock', send('POST')).catch(() => {});
+export async function lock() {
+  await api('/api/auth/lock', send('POST')).catch(() => {});
 }
 
 export function useAuth(refreshMs: number | null = null) {

@@ -7,7 +7,8 @@ The wall's home page shows the clock, the next countdown (a vacation, a
 birthday), weather, a quote for the day (a scripture, a saying), the family's
 Google Calendars, today's chores, a rotating family photo and the grocery list. A menu down the left opens each one full
 screen: the calendar by day, week or month; a column of chores per kid; photos
-big or as a collage (anyone can add more there); the grocery list; house points,
+big or as a collage (anyone can add more there); the grocery list; the menu plan,
+a week of dinners beside the shopping list, which parents fill in; house points,
 an hourglass per kid; every countdown, soonest first; a drawing board, with a
 gallery of what's been drawn; and a Theme page where
 anyone, kids included, can change the wall's colours and wallpaper. Parents
@@ -48,7 +49,8 @@ internal/apitest/          helpers for tests that drive the API
 internal/settings/         small JSON settings, keyed "<feature>.<name>"
 internal/google/           the Google account connection (OAuth), used by the calendar
 internal/<feature>/        one folder per feature: people, calendar, chores,
-                           grocery, weather, photos, points (house points),
+                           grocery, meals (the week's menu plan), weather,
+                           photos, points (house points),
                            countdown (days to a vacation or birthday),
                            quote (a scripture or saying, one a day),
                            drawing (pictures made on the wall);

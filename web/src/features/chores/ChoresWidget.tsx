@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Icon } from '../../components/Icon';
+import { AllDone } from './AllDone';
 import { Confetti } from './Confetti';
 import { useCelebration } from './useCelebration';
 import { allDone, type PersonDay } from './useChores';
@@ -75,7 +76,7 @@ export function ChoresWidget({ days, error, onToggle }: Props) {
               <header>
                 <Avatar name={person.name} color={person.color} />
                 <span className="chores-name">{person.name}</span>
-                <span className="card-meta">{finished ? 'All done!' : `${done} of ${chores.length}`}</span>
+                <span className="card-meta">{done} of {chores.length}</span>
               </header>
               <ul>
                 {chores.map((chore) => (
@@ -96,6 +97,7 @@ export function ChoresWidget({ days, error, onToggle }: Props) {
                   </li>
                 ))}
               </ul>
+              {finished && <AllDone name={person.name} />}
               {burst?.personId === person.id && <Confetti key={burst.id} onEnd={endBurst} />}
             </section>
           );

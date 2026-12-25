@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Icon } from '../../components/Icon';
 import { usePeople } from '../people/usePeople';
+import { AllDone } from './AllDone';
 import { Confetti } from './Confetti';
 import { useCelebration } from './useCelebration';
 import { allDone, useChoresToday } from './useChores';
@@ -40,7 +41,7 @@ export function ChoresPage() {
                 <div>
                   <h2>{person.name}</h2>
                   <span className="card-meta">
-                    {chores.length === 0 ? 'Nothing today' : finished ? 'All done!' : `${done} of ${chores.length} done`}
+                    {chores.length === 0 ? 'Nothing today' : `${done} of ${chores.length} done`}
                   </span>
                 </div>
               </header>
@@ -63,6 +64,7 @@ export function ChoresPage() {
                   </li>
                 ))}
               </ul>
+              {finished && <AllDone name={person.name} />}
               {burst?.personId === person.id && <Confetti key={burst.id} onEnd={endBurst} />}
             </section>
           );

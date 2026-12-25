@@ -12,6 +12,7 @@ import { GoogleSettings } from '../features/google/GoogleSettings';
 import { PeopleSettings } from '../features/people/PeopleSettings';
 import { PhotosSettings } from '../features/photos/PhotosSettings';
 import { PointsSettings } from '../features/points/PointsSettings';
+import { QuoteSettings } from '../features/quote/QuoteSettings';
 import { ThemeSettings } from '../theme/ThemeSettings';
 import { UpdateSettings } from '../features/update/UpdateSettings';
 import { releaseNumber } from '../features/update/useUpdate';
@@ -32,6 +33,7 @@ const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
   { id: 'photos', label: 'Photos', page: () => <PhotosSettings /> },
   { id: 'points', label: 'Points', page: () => <PointsSettings /> },
   { id: 'countdown', label: 'Countdowns', page: () => <CountdownSettings /> },
+  { id: 'quote', label: 'Quotes', page: () => <QuoteSettings /> },
   { id: 'weather', label: 'Weather', page: () => <WeatherSettings /> },
   { id: 'google', label: 'Google', page: () => <GoogleSettings /> },
   { id: 'menu', label: 'Menu', page: () => <MenuSettings /> },

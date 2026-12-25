@@ -1,0 +1,31 @@
+/* Fills the room between the clock and the weather; QuoteWidget sizes the text to fit it. */
+.quote {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  contain: size; /* the text never makes the strip taller */
+  overflow: hidden;
+  margin: 0 40px;
+  color: var(--on-bg);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.quote blockquote {
+  margin: 0;
+}
+
+.quote figcaption {
+  margin-top: 4px;
+  color: var(--on-bg-muted);
+  font-size: 0.85em;
+}
+
+.quote-empty {
+  color: var(--on-bg-muted);
+  font-size: var(--text-small);
+}

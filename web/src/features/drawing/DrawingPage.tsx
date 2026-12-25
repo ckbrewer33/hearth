@@ -172,8 +172,9 @@ function Gallery({
         </button>
       </header>
       {drawings?.length === 0 && (
-        <p className="card-empty">No drawings yet. Go back and draw something: it saves by itself. Parents can remove drawings in Settings → Drawings.</p>
+        <p className="card-empty">No drawings yet. Go back and draw something: it saves by itself.</p>
       )}
+      <p className="card-meta">Parents can remove drawings in Settings → Drawings.</p>
       <ul>
         {drawings?.map((d) => (
           <li key={d.id}>

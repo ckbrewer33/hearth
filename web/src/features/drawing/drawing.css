@@ -1,0 +1,165 @@
+/* The wall's Draw page. Sizes are px on the 2560×1440 stage. */
+
+.drawing-page {
+  display: grid;
+  min-height: 0;
+}
+
+.drawing-page [hidden] {
+  display: none;
+}
+
+.drawing-desk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 28px;
+  min-height: 0;
+}
+
+/* .card too: styles.css comes later in the build and would win otherwise. */
+.card.drawing-colors {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tap));
+  grid-auto-rows: var(--tap);
+  align-content: space-evenly;
+  gap: 20px;
+  padding: 24px;
+}
+
+.drawing-colors button {
+  border-radius: 50%;
+  /* A hairline, so white shows on a light card and black on a dark one. */
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--on-surface) 30%, transparent);
+}
+
+.drawing-colors button[aria-pressed='true'] {
+  outline: 6px solid var(--on-surface);
+  outline-offset: 4px;
+}
+
+/* The paper keeps its shape and is as big as fits; the container units measure this box. */
+.drawing-easel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.drawing-paper {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--paper-ratio));
+  aspect-ratio: var(--paper-ratio);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  touch-action: none; /* fingers draw; the browser mustn't scroll or zoom with them */
+}
+
+.drawing-paper canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.drawing-problem {
+  position: absolute;
+  bottom: 24px;
+  margin: 0;
+  padding: 16px 28px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--danger);
+  pointer-events: none; /* drawing carries on underneath */
+}
+
+.card.drawing-tools {
+  justify-content: space-evenly;
+  gap: 12px;
+  width: 200px;
+  padding: 16px;
+}
+
+/* Spelled out for .btn too: Clear is a ConfirmButton, which brings Settings' button styles. */
+.drawing-tools button,
+.drawing-tools .btn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-height: 150px;
+  padding: 0;
+  border-radius: calc(var(--radius-sm) - 6px);
+  background: none;
+  color: var(--on-surface);
+  font-size: var(--text-small);
+  font-weight: inherit;
+}
+
+.drawing-tools button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.drawing-tools .btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.drawing-tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.drawing-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 32px 0 20px;
+  border-radius: calc(var(--radius-sm) - 6px);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.drawing-gallery .card-header {
+  align-items: center;
+}
+
+/* The gallery scrolls inside its card. */
+.drawing-gallery ul {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.drawing-gallery li button {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  color: var(--on-surface-muted);
+  font-size: var(--text-small);
+}
+
+.drawing-gallery img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: calc(var(--radius-sm) - 6px);
+  background: var(--surface-raised);
+}
+
+/* In Settings: the whole picture, where photos are cropped. */
+.photo-tile .drawing-thumb {
+  aspect-ratio: 16 / 9;
+}

@@ -34,6 +34,7 @@ import (
 	"github.com/ckbrewer33/hearth/internal/chores"
 	"github.com/ckbrewer33/hearth/internal/countdown"
 	"github.com/ckbrewer33/hearth/internal/db"
+	"github.com/ckbrewer33/hearth/internal/drawing"
 	"github.com/ckbrewer33/hearth/internal/google"
 	"github.com/ckbrewer33/hearth/internal/grocery"
 	"github.com/ckbrewer33/hearth/internal/module"
@@ -136,6 +137,7 @@ func run() error {
 		weather.New(settingsStore),
 		// Photos live next to the database: on the Pi that's /var/lib/hearth, the one folder the service may write to.
 		photos.New(conn, filepath.Join(dataDir, "photos")),
+		drawing.New(conn, filepath.Join(dataDir, "drawings")), // beside the photos, for the same reason
 		wall.New(settingsStore),
 		update.New(conn, settingsStore, update.Config{
 			Version:   version,

@@ -46,6 +46,8 @@ var openToEveryone = map[string]bool{
 	// kids could give themselves points, so this is meant to tighten later.
 	"POST /api/points/{id}": true,
 	"POST /api/photos":      true, // add photos from the wall's Photos page; removing them stays with parents
+	"POST /api/drawing":     true, // draw; removing drawings stays with parents
+	"PUT /api/drawing/{id}": true,
 	"POST /api/auth/unlock": true,
 	"POST /api/auth/lock":   true,
 }

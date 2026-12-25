@@ -8,7 +8,8 @@ birthday), weather, a quote for the day (a scripture, a saying), the family's
 Google Calendars, today's chores, a rotating family photo and the grocery list. A menu down the left opens each one full
 screen: the calendar by day, week or month; a column of chores per kid; photos
 big or as a collage (anyone can add more there); the grocery list; house points,
-an hourglass per kid; every countdown, soonest first; and a Theme page where
+an hourglass per kid; every countdown, soonest first; a drawing board, with a
+gallery of what's been drawn; and a Theme page where
 anyone, kids included, can change the wall's colours and wallpaper. Parents
 choose which pages the menu shows.
 Everything is set up in Settings (the gear), from the wall or a phone.
@@ -49,7 +50,8 @@ internal/google/           the Google account connection (OAuth), used by the ca
 internal/<feature>/        one folder per feature: people, calendar, chores,
                            grocery, weather, photos, points (house points),
                            countdown (days to a vacation or birthday),
-                           quote (a scripture or saying, one a day);
+                           quote (a scripture or saying, one a day),
+                           drawing (pictures made on the wall);
                            wall keeps which pages the wall's menu hides;
                            update installs new releases from GitHub
 web/src/wall/              the wall's frame (2560×1440 stage, left menu, clock and weather) and its home page (card grid)

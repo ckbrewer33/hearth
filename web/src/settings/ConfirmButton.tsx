@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 /**
  * A button that needs a second tap to act, for things that are hard to undo.
@@ -9,7 +9,7 @@ export function ConfirmButton({
   confirmLabel,
   onConfirm,
 }: {
-  label: string;
+  label: ReactNode;
   confirmLabel: string;
   onConfirm: () => unknown;
 }) {

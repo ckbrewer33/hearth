@@ -39,6 +39,12 @@ const PATHS = {
       <circle cx="14.5" cy="7.5" r="1.2" />
     </>
   ),
+  pencil: <path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 3L8 18.5 4 20zM14 6.5l3 3" />,
+  marker: <path d="M8 11h8v10H8zM9 11l1-4h4l1 4M10.5 7l.5-4 2.5 1.5V7M8 15h8" />,
+  highlighter: <path d="M9 13l7.5-9 4 3.5L13 16.5zM9 13l-2 4 1.5 1.5 4.5-2M7 17l-3 3h4M12 21h9" />,
+  eraser: <path d="M8.5 20l-5-5L14 4.5l6.5 6.5-9 9zM8.5 10l6.5 6.5M8.5 20H21" />,
+  undo: <path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12H8" />,
+  trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" />,
   flag: <path d="M5 21V4M5 4h11l-2 4 2 4H5" />,
   gift: <path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C10 3 7 3 7 5s2.5 2 5 2c2.5 0 5 0 5-2s-3-2-5 2" />,
   turns: <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />,

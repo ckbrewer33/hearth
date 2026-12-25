@@ -8,6 +8,7 @@ import { usePageEntrance } from '../lib/usePageEntrance';
 import { CalendarSettings } from '../features/calendar/CalendarSettings';
 import { ChoresSettings } from '../features/chores/ChoresSettings';
 import { CountdownSettings } from '../features/countdown/CountdownSettings';
+import { DrawingSettings } from '../features/drawing/DrawingSettings';
 import { GoogleSettings } from '../features/google/GoogleSettings';
 import { PeopleSettings } from '../features/people/PeopleSettings';
 import { PhotosSettings } from '../features/photos/PhotosSettings';
@@ -31,6 +32,7 @@ const SECTIONS: { id: string; label: string; page: () => ReactNode }[] = [
   { id: 'calendar', label: 'Calendar', page: () => <CalendarSettings /> },
   { id: 'chores', label: 'Chores', page: () => <ChoresSettings /> },
   { id: 'photos', label: 'Photos', page: () => <PhotosSettings /> },
+  { id: 'drawing', label: 'Drawings', page: () => <DrawingSettings /> },
   { id: 'points', label: 'Points', page: () => <PointsSettings /> },
   { id: 'countdown', label: 'Countdowns', page: () => <CountdownSettings /> },
   { id: 'quote', label: 'Quotes', page: () => <QuoteSettings /> },

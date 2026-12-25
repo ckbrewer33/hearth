@@ -3,6 +3,7 @@ import { Keyboard } from './components/Keyboard';
 import { CalendarPage } from './features/calendar/CalendarPage';
 import { ChoresPage } from './features/chores/ChoresPage';
 import { CountdownPage } from './features/countdown/CountdownPage';
+import { DrawingPage } from './features/drawing/DrawingPage';
 import { GroceryPage } from './features/grocery/GroceryPage';
 import { PhotosPage } from './features/photos/PhotosPage';
 import { PointsPage } from './features/points/PointsPage';
@@ -28,6 +29,7 @@ export function App() {
           <Route path="grocery" element={<GroceryPage />} />
           <Route path="points" element={<PointsPage />} />
           <Route path="countdown" element={<CountdownPage />} />
+          <Route path="drawing" element={<DrawingPage />} />
           <Route path="theme" element={<ThemePage />} />
         </Route>
         <Route path="/settings/:section?" element={<SettingsPage />} />

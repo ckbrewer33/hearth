@@ -45,6 +45,7 @@ internal/module/           what a feature must provide (the Module interface)
 internal/server/           health check, /api/version, the parents' lock on changes, serving the React app
 internal/auth/             parents' PINs and unlock sessions
 internal/httpx/            JSON helpers shared by every handler
+internal/disk/             refuses uploads when the disk is nearly full
 internal/apitest/          helpers for tests that drive the API
 internal/settings/         small JSON settings, keyed "<feature>.<name>"
 internal/google/           the Google account connection (OAuth), used by the calendar

@@ -13,8 +13,10 @@ import (
 
 func get(t *testing.T, h http.Handler, path string) *httptest.ResponseRecorder {
 	t.Helper()
+	req := httptest.NewRequest("GET", path, nil)
+	req.Host = "hearth.local:8080" // the server refuses httptest's example.com
 	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
+	h.ServeHTTP(rec, req)
 	return rec
 }
 
@@ -90,6 +92,37 @@ func TestCrossSiteChangesAreRefused(t *testing.T) {
 	}
 	if code := post(nil); code != http.StatusCreated {
 		t.Errorf("non-browser request (curl): got %d, want 201", code)
+	}
+}
+
+func TestOnlyLocalHostNamesAreAnswered(t *testing.T) {
+	h := New(Config{Version: "abc123", Web: builtApp()})
+	for host, want := range map[string]int{
+		"192.168.1.20":           200,
+		"192.168.1.20:8080":      200,
+		"[fd00::1]":              200,
+		"[fd00::1]:8080":         200,
+		"localhost:8080":         200,
+		"hearth":                 200,
+		"hearth.local":           200,
+		"Hearth.LOCAL:8080":      200,
+		"":                       403,
+		"evil.example.com":       403,
+		"evil.example.com:8080":  403,
+		"hearth.local.evil.com":  403,
+		"192.168.1.20.evil.com":  403,
+		"evillocal.example:8080": 403,
+	} {
+		req := httptest.NewRequest("GET", "/api/version", nil)
+		req.Host = host
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != want {
+			t.Errorf("Host %q: got %d, want %d: %s", host, rec.Code, want, rec.Body)
+		}
+		if rec.Header().Get("X-Frame-Options") != "DENY" || rec.Header().Get("X-Content-Type-Options") != "nosniff" {
+			t.Errorf("Host %q: security headers missing: %v", host, rec.Header())
+		}
 	}
 }
 

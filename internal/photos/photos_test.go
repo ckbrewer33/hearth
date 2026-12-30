@@ -2,10 +2,13 @@ package photos
 
 import (
 	"bytes"
+	"encoding/binary"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"math"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -142,5 +145,48 @@ func TestTruncatedImageIsRefused(t *testing.T) {
 	rec := post(t, api, upload{"broken.jpg", []byte{0xFF, 0xD8, 0xFF, 0xE0, 0, 0}})
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("got %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestImageClaimingTooManyPixelsIsRefused(t *testing.T) {
+	api, dir := setup(t)
+	// A tiny PNG whose header is rewritten to claim another size.
+	claiming := func(w, h uint32) []byte {
+		data := testImage(t, "png", 2, 2)
+		binary.BigEndian.PutUint32(data[16:], w)
+		binary.BigEndian.PutUint32(data[20:], h)
+		binary.BigEndian.PutUint32(data[29:], crc32.ChecksumIEEE(data[12:29]))
+		return data
+	}
+
+	rec := post(t, api, upload{"bomb.png", claiming(30000, 30000)})
+	if rec.Code != http.StatusBadRequest || !bytes.Contains(rec.Body.Bytes(), []byte("too many pixels")) {
+		t.Fatalf("got %d %s", rec.Code, rec.Body)
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 0 {
+		t.Fatalf("%d files on disk, want 0", len(entries))
+	}
+
+	// A 48-megapixel phone photo is fine.
+	if rec := post(t, api, upload{"phone.png", claiming(8064, 6048)}); rec.Code != http.StatusCreated {
+		t.Fatalf("got %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestUploadIsRefusedWhenTheDiskIsNearlyFull(t *testing.T) {
+	conn := apitest.Open(t)
+	dir := filepath.Join(t.TempDir(), "photos")
+	m := New(conn, dir)
+	m.minFree = math.MaxUint64
+	api := apitest.Serve(t, conn, m)
+
+	if rec := post(t, api, upload{"beach.jpg", testImage(t, "jpeg", 40, 30)}); rec.Code != http.StatusInsufficientStorage {
+		t.Fatalf("got %d %s", rec.Code, rec.Body)
+	}
+	if entries, _ := os.ReadDir(dir); len(entries) != 0 {
+		t.Fatalf("%d files on disk, want 0", len(entries))
+	}
+	if list := apitest.Decode[[]Photo](t, apitest.Expect(t, api, 200, "GET", "/api/photos", "")); len(list) != 0 {
+		t.Fatalf("list %+v", list)
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -137,6 +138,29 @@ func TestBadPicturesAreRefusedAndTheLastGoodOneStays(t *testing.T) {
 			}
 		}
 	}
+
+	if got := list(t, api); len(got) != 1 || got[0] != d {
+		t.Fatalf("list %+v, want just %+v", got, d)
+	}
+	if rec := apitest.Expect(t, api, 200, "GET", d.URL, ""); rec.Body.String() != good {
+		t.Fatal("a refused save changed the picture")
+	}
+	if n := files(t, dir); n != 1 {
+		t.Fatalf("%d files on disk, want 1", n)
+	}
+}
+
+func TestSavesAreRefusedWhenTheDiskIsNearlyFull(t *testing.T) {
+	conn := apitest.Open(t)
+	dir := filepath.Join(t.TempDir(), "drawings")
+	m := New(conn, dir)
+	api := apitest.Serve(t, conn, m)
+	good := picture(t, 40, 30, 1)
+	d := apitest.Decode[Drawing](t, apitest.Expect(t, api, 201, "POST", "/api/drawing", good))
+
+	m.minFree = math.MaxUint64
+	apitest.Expect(t, api, 507, "POST", "/api/drawing", picture(t, 40, 30, 2))
+	apitest.Expect(t, api, 507, "PUT", "/api/drawing/1", picture(t, 40, 30, 2))
 
 	if got := list(t, api); len(got) != 1 || got[0] != d {
 		t.Fatalf("list %+v, want just %+v", got, d)

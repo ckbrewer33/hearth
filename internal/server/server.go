@@ -5,6 +5,7 @@ package server
 import (
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
 	"path"
 	"strings"
@@ -85,7 +86,38 @@ func New(cfg Config) http.Handler {
 	// Hearth's own pages, curl and scripts are unaffected.
 	csrf := http.NewCrossOriginProtection()
 
-	return logRequests(csrf.Handler(guard(mux, cfg.Lock)))
+	return logRequests(protect(csrf.Handler(guard(mux, cfg.Lock))))
+}
+
+// protect refuses requests for a host name that isn't Hearth's, and tells
+// browsers not to frame Hearth or guess at file types.
+//
+// Without the host check, a website could point its own name at the Pi's
+// address (DNS rebinding); a browser would then treat Hearth as part of that
+// site and let it read the family's calendar and photos.
+func protect(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		if !isLocalName(r.Host) {
+			httpx.Error(w, http.StatusForbidden, "Hearth doesn't answer to this address. Open it by its IP address or at hearth.local.")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// isLocalName reports whether host (as in "hearth.local:8080") is an IP
+// address or a name that can't exist in public DNS, so no website can own it.
+func isLocalName(host string) bool {
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	if net.ParseIP(strings.Trim(host, "[]")) != nil {
+		return true
+	}
+	// No dot covers "localhost" and "hearth".
+	return host != "" && (!strings.Contains(host, ".") || strings.HasSuffix(strings.ToLower(host), ".local"))
 }
 
 // guard refuses changes the lock doesn't allow. It asks the mux which route

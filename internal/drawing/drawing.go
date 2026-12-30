@@ -29,6 +29,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/ckbrewer33/hearth/internal/disk"
 	"github.com/ckbrewer33/hearth/internal/httpx"
 )
 
@@ -50,8 +51,9 @@ type Drawing struct {
 }
 
 type Module struct {
-	db  *sql.DB
-	dir string
+	db      *sql.DB
+	dir     string
+	minFree uint64 // disk space uploads must leave; tests raise it
 }
 
 // New stores drawings in dir, creating it if needed.
@@ -61,7 +63,7 @@ func New(db *sql.DB, dir string) *Module {
 	for _, path := range stale {
 		os.Remove(path)
 	}
-	return &Module{db: db, dir: dir}
+	return &Module{db: db, dir: dir, minFree: disk.MinFree}
 }
 
 func (m *Module) Name() string { return "drawing" }
@@ -110,6 +112,9 @@ func (m *Module) handleList(w http.ResponseWriter, r *http.Request) {
 }
 
 func (m *Module) handleCreate(w http.ResponseWriter, r *http.Request) {
+	if !disk.Ready(w, "drawing", m.dir, m.minFree) {
+		return
+	}
 	picture, ok := readPNG(w, r)
 	if !ok {
 		return
@@ -137,6 +142,9 @@ func (m *Module) handleReplace(w http.ResponseWriter, r *http.Request) {
 	}
 	file, _, ok := m.find(w, id)
 	if !ok {
+		return
+	}
+	if !disk.Ready(w, "drawing", m.dir, m.minFree) {
 		return
 	}
 	picture, ok := readPNG(w, r)
@@ -248,9 +256,6 @@ func readPNG(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
 // write puts the picture in place in one step (write beside it, then rename),
 // so a failed or interrupted save leaves the last good one.
 func (m *Module) write(file string, picture []byte) error {
-	if err := os.MkdirAll(m.dir, 0o755); err != nil {
-		return err
-	}
 	f, err := os.CreateTemp(m.dir, "*.tmp")
 	if err != nil {
 		return err

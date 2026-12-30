@@ -46,7 +46,6 @@
   padding: 8px;
   border-radius: var(--radius-sm);
   background: var(--glass);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
   color: var(--on-surface);
 }
@@ -84,22 +83,13 @@
 
 /*
  * Each page eases in as it opens: the page area slides from the side of the
- * menu it was picked from (--page-step, lib/usePageEntrance.ts) while what's
- * on it fades up. The fade can't go on the page area itself: anything faded stops
- * the glass inside it blurring the wallpaper until the fade ends. So it goes
- * on the biggest pieces that hold no glass, which are the glass cards
- * themselves and everything beside them. A new kind of glass on a wall page
- * (anything with backdrop-filter) needs adding to both lists below.
+ * menu it was picked from (--page-step, lib/usePageEntrance.ts) while fading up.
  */
 @media (prefers-reduced-motion: no-preference) {
   .wall-page {
-    animation: wall-page-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  /* data-entering is there only while the page arrives. */
-  :is(.wall-page[data-entering], .wall-page[data-entering] :has(.card, .segmented, .calendar-page-today))
-    > :not(:has(.card, .segmented, .calendar-page-today)) {
-    animation: page-fade 260ms ease-out;
+    animation:
+      wall-page-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      page-fade 260ms ease-out;
   }
 }
 

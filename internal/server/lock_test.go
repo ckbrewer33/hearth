@@ -46,6 +46,7 @@ func wholeHearth(t *testing.T) http.Handler {
 
 func send(h http.Handler, method, path, body, session string) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	req.Host = "hearth.local:8080" // the server refuses httptest's example.com
 	if session != "" {
 		req.AddCookie(&http.Cookie{Name: "hearth_session", Value: session})
 	}

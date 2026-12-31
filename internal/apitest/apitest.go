@@ -43,6 +43,7 @@ func Serve(t *testing.T, conn *sql.DB, modules ...module.Module) http.Handler {
 func Call(t *testing.T, h http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	req.Host = "hearth.local:8080" // the server refuses httptest's example.com
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
 	return rec

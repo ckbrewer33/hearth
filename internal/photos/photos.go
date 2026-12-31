@@ -37,6 +37,7 @@ import (
 
 	_ "golang.org/x/image/webp"
 
+	"github.com/ckbrewer33/hearth/internal/disk"
 	"github.com/ckbrewer33/hearth/internal/httpx"
 )
 
@@ -44,8 +45,9 @@ import (
 var migrations embed.FS
 
 const (
-	maxPhotoBytes  = 40 << 20  // one photo
-	maxUploadBytes = 400 << 20 // one upload request, however many photos
+	maxPhotoBytes  = 40 << 20    // one photo
+	maxUploadBytes = 400 << 20   // one upload request, however many photos
+	maxPixels      = 100_000_000 // a small file can claim a size that would crash the wall
 	maxCaptionLen  = 120
 )
 
@@ -59,13 +61,14 @@ type Photo struct {
 }
 
 type Module struct {
-	db  *sql.DB
-	dir string
+	db      *sql.DB
+	dir     string
+	minFree uint64 // disk space uploads must leave; tests raise it
 }
 
 // New stores photos in dir, creating it if needed.
 func New(db *sql.DB, dir string) *Module {
-	return &Module{db: db, dir: dir}
+	return &Module{db: db, dir: dir, minFree: disk.MinFree}
 }
 
 func (m *Module) Name() string { return "photos" }
@@ -119,8 +122,7 @@ func (m *Module) handleList(w http.ResponseWriter, r *http.Request) {
 // photos never has to fit in memory. It answers with what was added and,
 // per file, why anything was refused.
 func (m *Module) handleUpload(w http.ResponseWriter, r *http.Request) {
-	if err := os.MkdirAll(m.dir, 0o755); err != nil {
-		httpx.InternalError(w, "photos", err)
+	if !disk.Ready(w, "photos", m.dir, m.minFree) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
@@ -301,6 +303,9 @@ func (m *Module) save(part io.Reader) (photo Photo, reason string, err error) {
 	cfg, _, err := image.DecodeConfig(readerOnly{f})
 	if err != nil {
 		return Photo{}, "not a readable image", nil
+	}
+	if int64(cfg.Width)*int64(cfg.Height) > maxPixels {
+		return Photo{}, "too many pixels (100 megapixels at most)", nil
 	}
 
 	created := time.Now().UTC()

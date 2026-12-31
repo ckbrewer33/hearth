@@ -110,6 +110,5 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: color-mix(in oklab, var(--bg) 50%, transparent);
-  backdrop-filter: blur(24px);
+  background: color-mix(in oklab, var(--bg) 80%, transparent);
 }

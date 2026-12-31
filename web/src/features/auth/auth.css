@@ -12,8 +12,7 @@
   margin: 0 auto;
   padding: 28px 24px;
   border-radius: var(--radius);
-  background: var(--glass);
-  backdrop-filter: var(--glass-blur);
+  background: var(--surface);
   box-shadow: var(--glass-edge);
   color: var(--on-surface);
   text-align: center;

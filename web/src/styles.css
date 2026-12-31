@@ -13,13 +13,10 @@
  * variables, never raw colours.
  *
  * Sizes are px on the 2560×1440 stage (wall/Wall.tsx) and are not themeable.
- * Cards and panels are frosted glass (--glass, --glass-blur, --glass-edge)
- * over a wallpaper (--wallpaper, picked in Settings → Theme). Only top-level
- * surfaces get the blur: one inside another can't see through its parent,
- * and every blur costs the Pi. Things inside a card use --surface-raised, a
- * see-through tint. A new kind of glass on a page also goes in the page
- * entrance's lists (wall/wall.css, settings/settings.css), or it loses its
- * blur while the page opens.
+ * Cards and panels are glass: a see-through tint of the card colour (--glass)
+ * with a bright rim (--glass-edge), over a wallpaper (--wallpaper, picked in
+ * Settings → Theme). Things inside a card use --surface-raised, also a tint.
+ * Glass is not blurred: a live blur halves the Pi's frame rate whenever anything on a card moves.
  *
  * Never add `transition` on colours: a theme swap changes the variables
  * underneath, and animating that can leave elements stuck on the old colour.
@@ -47,9 +44,8 @@
   --accent-text: color-mix(in oklab, var(--accent) 70%, var(--on-surface));
   --radius-sm: calc(var(--radius) * 0.6);
 
-  /* frosted glass: the card colour, partly see-through, blurring what's behind */
+  /* glass: the card colour, partly see-through */
   --glass: color-mix(in oklab, var(--surface) var(--glass-strength), transparent);
-  --glass-blur: blur(36px) saturate(1.8);
   /* a bright rim along the top edge, a faint outline, and a soft drop shadow */
   --glass-edge:
     inset 0 1.5px 0 color-mix(in oklab, white 28%, transparent),
@@ -91,7 +87,7 @@ svg.icon {
   pointer-events: none;
 }
 
-/* How a page's contents appear as it opens (wall/wall.css, settings/settings.css). */
+/* How a page fades up as it opens (wall/wall.css, settings/settings.css). */
 @keyframes page-fade {
   from {
     opacity: 0;
@@ -111,7 +107,6 @@ svg.icon {
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--glass);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
   color: var(--on-surface);
 }
@@ -162,7 +157,6 @@ svg.icon {
   padding: 6px;
   border-radius: var(--radius-sm);
   background: var(--glass);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
 }
 
